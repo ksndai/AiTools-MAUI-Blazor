@@ -1,0 +1,17 @@
+﻿@inherits AppComponentBase
+
+@if (AudioId is not null)
+{
+    var request = GetAudioPlayRequest();
+    <AudioPlayerButton Request="request"
+                       Style="@Style"
+                       Class="@Class"
+                       Disabled="@Disabled" />
+}
+else if (TtsArgs is not null)
+{
+    <TtsButton Args="@TtsArgs"
+               Style="@Style"
+               Class="@Class"
+               Disabled="@Disabled" />
+}

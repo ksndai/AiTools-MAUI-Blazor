@@ -1,0 +1,7 @@
+﻿@inherits AppComponentBase
+
+@* 音声認識制御ボタン（STT） *@
+<AppIconButton OnClick="OnButtonClick"
+               Icon="@(isRecognizing ? Icons.Material.Filled.Stop : Icons.Material.Filled.Mic)"
+               Color="@(isRecognizing ? Color.Error : Color.Primary)"
+               Disabled="@(isInitializing || Disabled)" />

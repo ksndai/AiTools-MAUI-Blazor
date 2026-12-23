@@ -1,0 +1,20 @@
+﻿@inherits AppComponentBase
+
+@* フィーチャー情報のヘッダーセクション *@
+<MudStack Row="true"
+          AlignItems="AlignItems.Center"
+          Spacing="2"
+          Class="p-2">
+
+    @* アイコン表示 *@
+    <MudIcon Icon="@Feature?.Icon"
+             Color="@(Feature?.Color ?? Color.Inherit)"
+             Size="Size.Large" />
+
+    @* タイトル表示 *@
+    <MudText Typo="Typo.h6"
+             Class="fw-bold at-line-clamp-1">
+        @Feature?.Title
+    </MudText>
+
+</MudStack>

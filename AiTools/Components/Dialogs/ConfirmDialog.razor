@@ -1,0 +1,24 @@
+﻿@inherits AppComponentBase
+
+@* ダイアログ基盤の構成 *@
+<AppDialogBase SubmitText="@SubmitText"
+               SubmitColor="@SubmitColor">
+
+    <ChildContent>
+        @* メッセージ表示セクション *@
+        <MudText Typo="Typo.subtitle1"
+                 Class="at-line-clamp-none">
+            @Message
+        </MudText>
+
+        @* 詳細テキストの条件付き表示 *@
+        @if (!string.IsNullOrEmpty(DetailText))
+        {
+            <MudText Typo="Typo.body2"
+                     Class="mt-2 at-line-clamp-none">
+                @DetailText
+            </MudText>
+        }
+    </ChildContent>
+
+</AppDialogBase>

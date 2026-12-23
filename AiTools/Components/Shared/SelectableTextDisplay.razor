@@ -1,0 +1,26 @@
+﻿@typeparam TKey where TKey : notnull
+@inherits AppComponentBase
+
+<MudStack Spacing="1" Class="h-100 overflow-hidden">
+    @if (Options.Count > 1)
+    {
+        <AppPaper Class="p-1">
+            <AppChipSet T="TKey"
+                        SelectedValue="EffectiveSelectedKey"
+                        SelectedValueChanged="OnSelectedKeyChanged">
+                @foreach (var opt in Options)
+                {
+                    <MudChip Style="min-width: fit-content;"
+                             T="TKey"
+                             Text="@opt.Label"
+                             Value="@opt.Key"
+                             Size="Size.Small"/>
+                }
+            </AppChipSet>
+        </AppPaper>
+    }
+
+    <TextDisplayField Value="@CurrentOption?.Content"
+                      Language="@CurrentOption?.Language"
+                      DisplayOptions="@DisplayOptions" />
+</MudStack>

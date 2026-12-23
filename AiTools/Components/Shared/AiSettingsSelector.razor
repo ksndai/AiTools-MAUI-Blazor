@@ -1,0 +1,23 @@
+﻿@inherits AppComponentBase
+
+<MudGrid Class="w-100 align-items-center"
+         Spacing="1">
+    <MudItem xs="12" md="6" Class="">
+        <AppSelect T="AiProviderType"
+                   Value="State.ProviderType"
+                   ValueChanged="HandleProviderChanged"
+                   Label="AIプロバイダー"
+                   Disabled="Disabled">
+            @foreach (var p in SupportedProviders.All)
+            {
+                <MudSelectItem Value="@(p.Type)">@p.DisplayName</MudSelectItem>
+            }
+        </AppSelect>
+    </MudItem>
+    <MudItem xs="12" md="6">
+        <AiModelSelector SelectedModel="@State.SelectedModel"
+                         SelectedModelChanged="HandleModelChanged"
+                         Provider="@(State.ProviderType)"
+                         Disabled="Disabled" />
+    </MudItem>
+</MudGrid>

@@ -1,0 +1,29 @@
+﻿@inherits AppComponentBase
+
+<div class="clv-root">
+    @if (Comments?.Any() == true)
+    {
+        <MudStack Spacing="2" Class="clv-comment-max-height p-1">
+            @{
+                int index = 1;
+            }
+            @foreach (var comment in Comments)
+            {
+                var rootId = (index++).ToString();
+
+                <MudStack Spacing="1">
+                    <CommentItem Comment="comment"
+                                 DisplayId="@rootId" />
+                    <MudDivider Class="border" />
+                </MudStack>
+            }
+        </MudStack>
+    }
+    else
+    {
+        @* 0件時の表示 *@
+        <MudText Typo="Typo.body2" Class="p-2">
+            コメントはありません。
+        </MudText>
+    }
+</div>

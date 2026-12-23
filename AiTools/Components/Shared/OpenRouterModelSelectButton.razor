@@ -1,0 +1,12 @@
+﻿@inherits AppComponentBase
+
+<MudStack Spacing="1" Class="w-100">
+    <MudText Typo="Typo.subtitle1" Class="fw-bold">選択中のモデル</MudText>
+    <MudText Typo="Typo.subtitle2" Class="mb-2">@DisplayModelName</MudText>
+
+    <AppButton Text="モデル選択"
+               OnClick="OpenModelSelectionDialog"
+               Icon="@Icons.Material.Filled.FormatListBulleted"
+               Disabled="@Disabled"
+               FullWidth="true" />
+</MudStack>

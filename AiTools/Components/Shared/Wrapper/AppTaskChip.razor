@@ -1,0 +1,16 @@
+﻿@inherits AppComponentBase
+
+<MudChip T="string"
+         Icon="@UseIcon"
+         Size="Size.Small"
+         Variant="Variant.Filled"
+         Color="@Color"
+         Class="@Class"
+         OnClick="@OnClick"
+         Label="true"
+         Style="max-width: fit-content;">
+    <MudText Typo="Typo.caption"
+             Class="at-line-clamp-1">
+        @DisplayInfo.DisplayName
+    </MudText>
+</MudChip>

@@ -1,0 +1,106 @@
+﻿@attribute [Route(AppRoutes.SpeechPage)]
+@inherits PageBase
+
+<AppPageBase Feature="Feature">
+    <HeaderActions>
+        <AppIconButton Icon="@Icons.Material.Filled.Add"
+                       OnClick="CreateNewSpeech" />
+
+        <DeleteHistoryIconButton HistoryId="@state.Id"
+                                 Title="@state.Title"
+                                 Disabled="@((AudioId is null && string.IsNullOrEmpty(state.SpeechText)) || IsProcessing)"
+                                 OnDeleted="OnCurrentDeletedAsync" />
+    </HeaderActions>
+    <ChildContent>
+        <MudStack Justify="Justify.SpaceBetween"
+                  StretchItems="StretchItems.All"
+                  Spacing="3">
+
+            @* 設定・オプションセクション *@
+            <MudStack Spacing="2"
+                      Justify="Justify.Center"
+                      Class="mx-2">
+                <ProviderName />
+
+                <MudStack Row="true"
+                          AlignItems="AlignItems.Center"
+                          Justify="Justify.SpaceBetween"
+                          Spacing="2">
+                    <AppSwitch @bind-Value="state.IsMultiSpeaker"
+                               Label="対話モード"
+                               Disabled="@(AudioId is not null || IsProcessing)" />
+
+                    @if (state.IsMultiSpeaker)
+                    {
+                        <MudText Typo="Typo.body2"
+                                 Class="at-line-clamp-1">
+                            @($"ダイアログ数: {state.GetTextItems()?.Count()}")
+                        </MudText>
+                    }
+                </MudStack>
+            </MudStack>
+
+            @* 操作アクションセクション *@
+            <MudStack Spacing="2">
+                
+                @if (AudioId is null)
+                {
+                    <MudStack Row="true"
+                              Spacing="2"
+                              Justify="Justify.FlexEnd">
+                        <SttButton OnRecognized="HandleRecognizedText"
+                                   Disabled="@(IsProcessing)" />
+
+                        <AppButton Text="貼り付け"
+                                   Icon="@Icons.Material.Filled.ContentPaste"
+                                   Disabled="@(IsProcessing)"
+                                   OnClick="PasteFromClipboard" />
+
+                        <AppButton Text="クリア"
+                                   Color="Color.Error"
+                                   Icon="@Icons.Material.Filled.Delete"
+                                   OnClick="ClearTextAsync"
+                                   Disabled="@(string.IsNullOrEmpty(state.SpeechText) || IsProcessing)" />
+                    </MudStack>
+                }
+                <MudStack Row="true"
+                          Spacing="2"
+                          StretchItems="StretchItems.Start">
+                    <AudioPlayOrTtsButton AudioId="@AudioId"
+                                          TtsArgs="@state.GetSpeechPageTtsArgs()"
+                                          Page="@Page"
+                                          Id="@state.Id"
+                                          TaskType="@TaskType.SpeechAudio" />
+                    
+                    <CopyIconButton Text="@state.SpeechText"
+                                    Disabled="@(string.IsNullOrEmpty(state.SpeechText) || IsProcessing)" />
+
+                    <AppIconButton OnClick="DownloadAudioAsync"
+                                   Icon="@Icons.Material.Filled.Download"
+                                   Disabled="@(AudioId is null || IsProcessing)" />
+                </MudStack>
+            </MudStack>
+
+            <MudStack Spacing="1">
+                @if (AudioId is null)
+                {
+                    @* テキスト入力セクション *@
+                    <AppTextField Value="@state.SpeechText"
+                                  ValueChanged="@((newText) => OnSpeechTextChanged(newText))"
+                                  Label="音声に変換するテキスト"
+                                  Clearable="false"
+                                  Placeholder="@Placeholder"
+                                  Disabled="@(AudioId is not null || IsProcessing)"
+                                  InputSizing="InputSizing.Auto" />
+                }
+                else
+                {
+                    <AppPaper Class="p-2">
+                        <MarkdownRenderer Content="@state.SpeechText" />
+                    </AppPaper>
+                }
+            </MudStack>
+
+        </MudStack>
+    </ChildContent>
+</AppPageBase>

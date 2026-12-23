@@ -1,0 +1,48 @@
+﻿@inherits AppComponentBase
+
+@* 入力フィールドコンポーネント *@
+<MudStack Row="true"
+          AlignItems="AlignItems.Start"
+          Spacing="2"
+          Class="w-100">
+
+    <AppTextField Value="@Value"
+                  ValueChanged="OnValueChanged"
+                  Label="@Label"
+                  Placeholder="@Placeholder"
+                  HelperText="@HelperText"
+                  AdornmentIcon="@AdornmentIcon"
+                  Clearable="@Clearable"
+                  Disabled="@Disabled"
+                  OnEnter="@OnEnter" />
+
+    @* 操作ボタンおよび履歴メニューの配置 *@
+    <MudStack Row="true"
+              AlignItems="AlignItems.Start"
+              Spacing="2"
+              Style="margin-top: 10px;">
+
+        <AppIconButton Icon="@Icons.Material.Filled.ContentPaste"
+                       OnClick="PasteFromClipboard"
+                       Disabled="@Disabled" />
+
+        <AppMenu Disabled="@(Disabled || _historyList.Count == 0)">
+            @foreach (var item in _historyList)
+            {
+                <AppMenuItem OnClick="@(() => SelectFromHistory(item))"
+                             Label="@FormatDisplay(item)"
+                             Icon="@Icons.Material.Filled.History"
+                             IconColor="@(item.Value == Value ? Color.Warning : Color.Inherit)" />
+            }
+            <MudDivider />
+            <AppMenuItem OnClick="ConfirmAndClearHistory"
+                         Icon="@Icons.Material.Filled.DeleteSweep"
+                         IconColor="Color.Error"
+                         Label="履歴を削除" />
+        </AppMenu>
+
+        @AddAppIconButton
+
+    </MudStack>
+
+</MudStack>

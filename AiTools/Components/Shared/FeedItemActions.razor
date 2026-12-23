@@ -1,0 +1,36 @@
+﻿@inherits AppComponentBase
+
+<MudStack Row="true"
+          AlignItems="AlignItems.Center"
+          Spacing="3">
+    @{
+        var (fetchName, fetchIcon) = TaskTypeDisplayHelper.GetDisplayInfo(TaskType.GetContent);
+    }
+
+    @if (HistoryId == Guid.Empty)
+    {
+        <AppMenu Icon="@Icons.Material.Filled.PlayCircle" Size="Size.Small">
+            @foreach (var taskType in _availableTasks)
+            {
+                var (displayName, icon) = TaskTypeDisplayHelper.GetDisplayInfo(taskType);
+                <AppMenuItem Label="@($"{displayName}を生成")"
+                             Icon="@icon"
+                             OnClick="@(() => HandleGenerate(taskType))" />
+            }
+        </AppMenu>
+
+        <AppIconButton Icon="@fetchIcon"
+                       OnClick="@(() => HandleGenerate(TaskType.GetContent))"
+                       Size="Size.Small" />
+    }
+    else
+    {
+        <ExternalAiIconButton HistoryId="@HistoryId"
+                              Size="Size.Small"
+                              HasResult="@HasResult" />
+    }
+
+    <AppIconButton Icon="@Icons.Material.Filled.OpenInNew"
+                   OnClick="OnOpenBrowser"
+                   Size="Size.Small" />
+</MudStack>

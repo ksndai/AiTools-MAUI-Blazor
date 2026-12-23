@@ -1,0 +1,47 @@
+﻿@inherits AppComponentBase
+
+<SettingsPanel Title="外部サービス"
+               Icon="@Icons.Material.Filled.Api">
+    @* YouTube設定 *@
+    <SettingTitle Title="YouTube設定" IsTop="true" />
+
+    <MudItem xs="12">
+        <AppSelect @bind-Value="Settings.YouTube.InputMethod"
+                   For="@(() => Settings.YouTube.InputMethod)"
+                   ErrorText="@YouTubeValidator.GetMethodError(Settings)">
+            @foreach (var method in YouTubeInputMethods.All)
+            {
+                <MudSelectItem Value="@method.Type">@method.DisplayName</MudSelectItem>
+            }
+        </AppSelect>
+    </MudItem>
+
+    <MudItem xs="12">
+        <ApiKeyTextField @bind-Value="Settings.YouTube.ApiKey"
+                         For="@(() => Settings.YouTube.ApiKey)"
+                         HistoryKey="@(SecretKeys.YouTubeApiKey)" />
+    </MudItem>
+
+    <MudItem xs="12">
+        <AppSelect @bind-Value="Settings.YouTube.CommentOrder"
+                   For="@(() => Settings.YouTube.CommentOrder)">
+            @foreach (var order in YouTubeCommentSortOrders.All)
+            {
+                <MudSelectItem Value="@order.Type">@order.DisplayName</MudSelectItem>
+            }
+        </AppSelect>
+    </MudItem>
+
+    @* Yahoo!ニュース設定 *@
+    <SettingTitle Title="Yahoo!ニュース設定" />
+
+    <MudItem xs="12">
+        <AppSelect @bind-Value="Settings.Yahoo.CommentOrder"
+                   For="@(() => Settings.Yahoo.CommentOrder)">
+            @foreach (var order in YahooNewsSortOrders.All)
+            {
+                <MudSelectItem Value="@order.Type">@order.DisplayName</MudSelectItem>
+            }
+        </AppSelect>
+    </MudItem>
+</SettingsPanel>

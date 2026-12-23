@@ -1,0 +1,95 @@
+﻿@inherits AppComponentBase
+
+@* エラー通知のルート要素 *@
+<div class="aec-root">
+    <AppPaper Class="p-3 m-2 border-l-4"
+              Style="border-left-color: var(--mud-palette-error);">
+
+        <MudStack Spacing="2">
+            @* ヘッダーセクション *@
+            <MudStack Class="mb-1"
+                      Row="true"
+                      AlignItems="AlignItems.Center"
+                      Spacing="1">
+                <MudIcon Icon="@Icons.Material.Filled.ErrorOutline"
+                         Color="Color.Error" />
+                <MudText Typo="Typo.h6"
+                         Color="Color.Error">
+                    @Title
+                </MudText>
+            </MudStack>
+
+            @* メインメッセージ *@
+            @if (!string.IsNullOrWhiteSpace(EffectiveMessage))
+            {
+                <AppAlert Severity="Severity.Warning"
+                          Text="@EffectiveMessage" />
+            }
+
+            @* 操作アクションボタン *@
+            <MudStack Row="true"
+                      Spacing="2"
+                      AlignItems="AlignItems.Center"
+                      Wrap="Wrap.Wrap">
+
+                @if (ErrorBoundary is not null)
+                {
+                    <AppButton Text="画面再読み込み"
+                               Icon="@Icons.Material.Filled.Refresh"
+                               OnClick="@ResetErrorBoundary" />
+                }
+
+                @if (ShowSettingsButton && !IsOnSettingsPage)
+                {
+                    var settingInfo = SettingFeatureInfo;
+                    <AppButton Text="@($"{settingInfo!.Title}へ")"
+                               OnClick="@GoToSettings"
+                               Icon="@(settingInfo!.Icon)" />
+                }
+
+                @if (Actions is not null)
+                {
+                    @Actions
+                }
+
+                @if (ShowCopyButton && !string.IsNullOrWhiteSpace(FullErrorText))
+                {
+                    <AppButton Text="エラーをコピー"
+                               Icon="@Icons.Material.Filled.ContentCopy"
+                               OnClick="@CopyErrorToClipboard" />
+                }
+
+                @if (ShowRecreateDatabaseButton)
+                {
+                    <RecreateDatabaseButton />
+                }
+            </MudStack>
+
+            @* エラー詳細情報 *@
+            @if (!string.IsNullOrWhiteSpace(EffectiveDetail))
+            {
+                <AppPaper>
+                    <MudExpansionPanel Gutters="false"
+                                       HeaderClass="p-0">
+                        <TitleContent>
+                            <div class="py-2 px-3">
+                                <MudText Typo="Typo.body1">
+                                    デバッグ用詳細情報
+                                </MudText>
+                            </div>
+                        </TitleContent>
+
+                        <ChildContent>
+                            <MudDivider Class="border" />
+                            <div style="height: 250px;">
+                                <TextDisplayField Value="@EffectiveDetail"
+                                                  Language="log"
+                                                  DisplayOptions="@_detailDisplayOptions" />
+                            </div>
+                        </ChildContent>
+                    </MudExpansionPanel>
+                </AppPaper>
+            }
+        </MudStack>
+    </AppPaper>
+</div>

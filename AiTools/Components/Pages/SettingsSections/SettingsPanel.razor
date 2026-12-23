@@ -1,0 +1,23 @@
+﻿@inherits AppComponentBase
+
+<MudExpansionPanel Expanded="_isExpanded"
+                   ExpandedChanged="OnExpandedChanged"
+                   HeaderClass="at-sticky-header p-1">
+    <TitleContent>
+        <MudStack Spacing="0">
+            <SettingsHeader Title="@Title"
+                            Icon="@Icon" />
+            @if (_isExpanded)
+            {
+                <MudDivider Class="border" />
+            }
+        </MudStack>
+    </TitleContent>
+    <ChildContent>
+        <div class="pt-1">
+            <MudGrid Spacing="2">
+                @ChildContent
+            </MudGrid>
+        </div>
+    </ChildContent>
+</MudExpansionPanel>

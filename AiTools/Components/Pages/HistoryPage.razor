@@ -1,0 +1,173 @@
+﻿@attribute [Route(AppRoutes.HistoryPage)]
+@inherits ResultListPageBase<DisplayHistoryInfo>
+
+<AppPageBase Feature="Feature">
+    <HeaderActions>
+        @* 絞り込み表示中 *@
+        @if (Id.HasValue || SelectedPageFilter.HasValue)
+        {
+            <AppButton Text="絞り込み解除"
+                       Size="Size.Small"
+                       Color="Color.Primary"
+                       Icon="@Icons.Material.Filled.Close"
+                       OnClick="ClearFilter" />
+        }
+
+        <AppPageButton Icon="@Icons.Material.Filled.AutoDelete"
+                       Color="Color.Error"
+                       Disabled="@(Logic.HasAnyActiveWorkflows)"
+                       OnClick="DeleteEmptyHistories" />
+
+        <AppPageButton Icon="@Icons.Material.Filled.DeleteSweep"
+                       Color="Color.Error"
+                       Disabled="@(Logic.HasAnyActiveWorkflows)"
+                       OnClick="DeleteAllHistoriesAsync" />
+    </HeaderActions>
+    <ChildContent>
+        <div class="p-md-2">
+            @* 共通ページ種別フィルター *@
+            <PageFilterChipSet SelectedPage="SelectedPageFilter"
+                               SelectedPageChanged="OnFilterChangedAsync"
+                               Class="mb-2" />
+
+            @* 履歴一覧の仮想化レンダリング *@
+            <AppVirtualList @ref="_virtualizeComponent"
+                            TItem="DisplayHistoryInfo"
+                            ItemsProvider="LoadItemsProvider"
+                            ItemSize="240.91f">
+                <ItemTemplate>
+                    <AppPaper Class="px-3 py-2 h-100">
+                        @{
+                            var feature = GetFeatureInfoByPage(context.Page);
+                            var isNotSpeechPage = context.Page != AppPage.Speech;
+                        }
+
+                        <MudStack Spacing="1"
+                                  Class="w-100 h-100">
+                            @* カードヘッダー：タイトルと基本情報 *@
+                            <MudStack Spacing="1">
+                                <MudStack Row="true"
+                                          AlignItems="AlignItems.Center">
+
+                                    <MudIcon Icon="@(feature?.Icon ?? Icons.Material.Filled.Help)"
+                                             Color="@(Color.Warning)" />
+
+                                    <AppTitleText Text="@(!string.IsNullOrWhiteSpace(context.Title) ? context.Title : HistoryConstants.UntitledHistory)" />
+                                </MudStack>
+
+                                <MudStack Row="true"
+                                          AlignItems="AlignItems.Center"
+                                          Justify="Justify.FlexStart"
+                                          Spacing="1">
+                                    <MudText Class="at-line-clamp-1"
+                                             Typo="Typo.caption"
+                                             Color="Color.Inherit">
+                                        @($"保存日時: {context.CreatedAt.ToDisplayString()}")
+                                    </MudText>
+                                </MudStack>
+                            </MudStack>
+
+                            @* 生成に使用されたAIプロバイダー情報 *@
+                            <MudStack Row="true"
+                                      Spacing="1"
+                                      AlignItems="AlignItems.Center"
+                                      Justify="Justify.FlexStart">
+                                @if (context.ProviderType.HasValue)
+                                {
+                                    <MudChip T="string"
+                                             Size="Size.Small"
+                                             Class="m-0"
+                                             Variant="Variant.Filled"
+                                             Color="Color.Inherit">
+                                        <MudText Typo="Typo.caption"
+                                                 Class="at-line-clamp-1">
+                                            @DisplayProviderHelper.GetProviderDisplayName(context.ProviderType)
+                                        </MudText>
+                                    </MudChip>
+                                }
+
+                                @if (!string.IsNullOrEmpty(context.ModelName))
+                                {
+                                    <MudChip T="string" Size="Size.Small"
+                                             Class="m-0"
+                                             Variant="Variant.Outlined"
+                                             Color="Color.Inherit">
+                                        <MudText Typo="Typo.caption"
+                                                 Class="at-line-clamp-1">
+                                            @DisplayModelHelper.GetCleanModelName(context.ModelName)
+                                        </MudText>
+                                    </MudChip>
+                                }
+                            </MudStack>
+
+                            @* カードコンテンツ：属性バッジ一覧 *@
+                            <MudStack Spacing="1"
+                                      Class="px-1 pb-1 pt-2 flex-grow-1">
+                                <MudStack Row="true"
+                                          AlignItems="AlignItems.Center"
+                                          Spacing="1">
+                                    @foreach (var taskType in context.LlmLogTypes)
+                                    {
+                                        <AppTaskChip TaskType="@taskType"
+                                                     Color="Color.Primary"
+                                                     OnClick="@(() => Logic.OpenLlmExecutionLogDialogAsync(context.Id, taskType))" />
+                                    }
+                                </MudStack>
+
+                                <MudStack Row="true"
+                                          AlignItems="AlignItems.Center"
+                                          Spacing="1">
+                                    @foreach (var type in context.AudioTypes)
+                                    {
+                                        <AppTaskChip TaskType="@type"
+                                                     Color="Color.Tertiary"
+                                                     OverrideIcon="@Icons.Material.Filled.MusicNote"
+                                                     OnClick="@(() => GoToAudioCachePage(context.Id))" />
+                                    }
+                                </MudStack>
+                            </MudStack>
+
+                            <MudDivider DividerType="DividerType.Middle"
+                                        Class="mt-1" />
+
+                            @* カードアクション：遷移および操作ボタン *@
+                            <MudStack AlignItems="AlignItems.Start"
+                                      Spacing="1"
+                                      Class="w-100">
+                                <MudStack Row="true"
+                                          AlignItems="AlignItems.Center"
+                                          Class="w-100"
+                                          Spacing="4">
+                                    <div class="flex-grow-1">
+                                        <MudGrid Spacing="2">
+                                            <MudItem xs="12">
+                                                <AppButton Text="開く"
+                                                           Icon="@Icons.Material.Filled.OpenInNew"
+                                                           FullWidth="true"
+                                                           OnClick="@(() => GoToGenerationPage(context))" />
+                                            </MudItem>
+                                        </MudGrid>
+                                    </div>
+
+                                    <MudStack Row="true"
+                                              AlignItems="AlignItems.Center"
+                                              Spacing="2">
+                                        @if (isNotSpeechPage)
+                                        {
+                                            <ExternalAiIconButton HistoryId="@context.Id"
+                                                                  HasResult="@context.HasResult" />
+                                        }
+
+                                        <DeleteHistoryIconButton HistoryId="@context.Id"
+                                                                 Title="@context.Title"
+                                                                 OnDeleted="RefreshAsync" />
+                                    </MudStack>
+                                </MudStack>
+                            </MudStack>
+                        </MudStack>
+                    </AppPaper>
+                </ItemTemplate>
+            </AppVirtualList>
+        </div>
+    </ChildContent>
+</AppPageBase>

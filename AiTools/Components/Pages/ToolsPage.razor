@@ -1,0 +1,26 @@
+﻿@attribute [Route(AppRoutes.ToolsPage)]
+@inherits PageBase
+
+<AppPageBase Feature="Feature">
+    <ChildContent>
+        <MudStack Spacing="2">
+
+            @* データ変換ツールセクション *@
+            <SettingTitle IsTop="true"
+                          Title="ポッドキャスト JSON 変換"
+                          DetailText="ポッドキャスト生成で出力されたJSONを、読みやすいテキスト形式に変換してコピーします。" />
+
+            <AppTextField @bind-Value="_inputJson"
+                          Label="JSON入力"
+                          Placeholder='{ "dialogues": [ ... ] }'
+                          Lines="5"
+                          AdornmentIcon="@Icons.Material.Filled.ContentPaste"
+                          OnAdornmentClick="PasteFromClipboard" />
+
+            <AppButton Text="ペースト → 変換 → コピー"
+                       Icon="@Icons.Material.Filled.ContentCopy"
+                       OnClick="PasteAndParseAndCopyAsync"
+                       FullWidth="true" />
+        </MudStack>
+    </ChildContent>
+</AppPageBase>

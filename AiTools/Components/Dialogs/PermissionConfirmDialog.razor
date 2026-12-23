@@ -1,0 +1,14 @@
+﻿@inherits AppComponentBase
+
+@* ダイアログ基盤の構成 *@
+<AppDialogBase SubmitText="@SubmitText">
+
+    @* コンテンツ表示エリア *@
+    <ChildContent>
+        <MudText Typo="Typo.body1"
+                 Class="at-line-clamp-none">
+            @Message
+        </MudText>
+    </ChildContent>
+
+</AppDialogBase>

@@ -1,0 +1,18 @@
+﻿@inherits AppComponentBase
+
+@* ボタンコンポーネントの定義 *@
+@if (!string.IsNullOrWhiteSpace(Text))
+{
+    <AppButton Text="@Text"
+               OnClick="@OnClick"
+               Color="@Color"
+               Icon="@Icon"
+               Disabled="@Disabled" />
+}
+else
+{
+    <AppIconButton OnClick="@OnClick"
+                   Color="@Color"
+                   Icon="@Icon"
+                   Disabled="@Disabled" />
+}

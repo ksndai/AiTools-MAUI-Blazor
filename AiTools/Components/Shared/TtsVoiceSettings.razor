@@ -1,0 +1,67 @@
+@inherits AppComponentBase
+
+<MudStack Spacing="2">
+    @if (IsAvailable)
+    {
+        @if (IsLoading)
+        {
+            <WavyLoading ProcessingMessage="ボイス情報を取得中..."
+                         Class="m-1"
+                         FullWidth="true" />
+        }
+        else if (!Voices.Any())
+        {
+            <MudText Typo="Typo.body2"
+                     Color="Color.Error">
+                リストを更新してください。
+            </MudText>
+        }
+        else
+        {
+            @if (IsMainProvider)
+            {
+                <AppSelect @bind-Value="CurrentMainVoice"
+                           Label="@TtsVoiceLabels.MainVoice">
+                    @foreach (var voice in Voices)
+                    {
+                        <MudSelectItem Value="@voice.Value">@voice.Label</MudSelectItem>
+                    }
+                </AppSelect>
+            }
+
+            @if (IsDialogueProvider)
+            {
+                <AppSelect @bind-Value="CurrentFemaleVoice"
+                           Label="@TtsVoiceLabels.FemaleVoice">
+                    @foreach (var voice in Voices.Where(v => v.Gender == TtsVoiceGender.Female))
+                    {
+                        <MudSelectItem Value="@voice.Value">@voice.Label</MudSelectItem>
+                    }
+                </AppSelect>
+
+                <AppSelect @bind-Value="CurrentMaleVoice"
+                           Label="@TtsVoiceLabels.MaleVoice">
+                    @foreach (var voice in Voices.Where(v => v.Gender == TtsVoiceGender.Male))
+                    {
+                        <MudSelectItem Value="@voice.Value">@voice.Label</MudSelectItem>
+                    }
+                </AppSelect>
+            }
+        }
+
+        <ActionOrCancelButton IsProcessing="@IsLoading"
+                              Text="ボイスリストを更新"
+                              OnClick="GetVoicesAsync"
+                              OnCancel="CancelGetVoices"
+                              FullWidth="true"
+                              Icon="@Icons.Material.Filled.Update" />
+    }
+    else
+    {
+        <MudText Typo="Typo.body2"
+                 Color="Color.Error">
+            先にAPIキーを入力してください。
+        </MudText>
+    }
+
+</MudStack>

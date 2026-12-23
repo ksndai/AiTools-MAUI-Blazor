@@ -1,0 +1,48 @@
+﻿@inherits AppComponentBase
+
+@* コンポーネント外縁の設定 *@
+<div class="fab-root"
+     style="--at-fab-bottom: @(BottomPosition)px; --at-fab-zindex: @ZIndex;">
+
+    @* ナビゲーションおよび補助機能の配置 *@
+    <MudStack Row="true"
+              Spacing="3"
+              Class="fab-container"
+              Style="left: 20px;">
+        @if (FabManagerService.GetVisibleFabs().TryGetValue(FabType.Back, out var backDef))
+        {
+            <AppFab Icon="@Icons.Material.Filled.ArrowBackIos"
+                    Disabled="@(!backDef.Enabled)"
+                    OnClick="@backDef.OnClick" />
+        }
+
+        @if (FabManagerService.GetVisibleFabs().TryGetValue(FabType.Refresh, out var refreshDef))
+        {
+            <AppFab Icon="@Icons.Material.Filled.Refresh"
+                    Disabled="@(!refreshDef.Enabled)"
+                    OnClick="@refreshDef.OnClick" />
+        }
+
+        @if (FabManagerService.GetVisibleFabs().TryGetValue(FabType.Execute, out var executeDef))
+        {
+            <AppFab Icon="@Icons.Material.Filled.PlayCircle"
+                    Disabled="@(!executeDef.Enabled)"
+                    OnClick="@executeDef.OnClick" />
+        }
+    </MudStack>
+
+    @* 主要アクションの配置 *@
+    <MudStack Row="true"
+              Class="fab-container"
+              Style="left: 50%; transform: translateX(-50%);">
+        @if (FabManagerService.GetVisibleFabs().TryGetValue(FabType.Save, out var saveDef))
+        {
+            <AppFab Icon="@Icons.Material.Filled.Save"
+                    Disabled="@(!saveDef.Enabled)"
+                    Label="保存"
+                    Style="width: 150px;"
+                    OnClick="@saveDef.OnClick" />
+        }
+    </MudStack>
+
+</div>

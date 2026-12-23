@@ -1,0 +1,8 @@
+<Project>
+    <PropertyGroup>
+        <AppNetVersion>11.0</AppNetVersion>
+        <AppWindowsVersion>10.0.26100.0</AppWindowsVersion>
+        <AndroidTargetVersion>37.0</AndroidTargetVersion>
+        <AndroidMinVersion>36.0</AndroidMinVersion>
+    </PropertyGroup>
+</Project>

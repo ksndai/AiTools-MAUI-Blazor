@@ -1,0 +1,52 @@
+﻿@inherits AppComponentBase
+
+<SettingsPanel Title="生成・動作"
+               Icon="@Icons.Material.Filled.Construction">
+
+    @* 生成に関する数値パラメータの設定 *@
+    <SettingTitle Title="生成パラメータ" IsTop="true" />
+
+    <MudItem xs="12" sm="6">
+        <AppNumericField @bind-Value="Settings.Generation.MaxCommentCount"
+                         For="@(() => Settings.Generation.MaxCommentCount)"
+                         Step="10" />
+    </MudItem>
+
+    <MudItem xs="12" sm="6">
+        <AppNumericField @bind-Value="Settings.Generation.MaxCommentLengthToAnalyze"
+                         For="@(() => Settings.Generation.MaxCommentLengthToAnalyze)"
+                         HelperText="0 = 無制限"
+                         Step="10" />
+    </MudItem>
+
+    <SettingTitle Title="リトライ設定" />
+
+    <MudItem xs="12" sm="6">
+        <AppNumericField @bind-Value="Settings.Generation.RetryCount"
+                         For="@(() => Settings.Generation.RetryCount)"
+                         HelperText="0 = なし" />
+    </MudItem>
+
+    <MudItem xs="12" sm="6">
+        <AppNumericField @bind-Value="Settings.Generation.RetryDelaySeconds"
+                         For="@(() => Settings.Generation.RetryDelaySeconds)"
+                         AdornmentText="秒"
+                         Step="10" />
+    </MudItem>
+
+    @* 生成後の自動処理に関する設定 *@
+    <SettingTitle Title="自動化設定" />
+
+    <MudItem xs="12"
+             sm="6">
+        <AppSwitch @bind-Value="Settings.Generation.AutoGenerateAudio"
+                   Label="生成完了後に音声を自動作成" />
+    </MudItem>
+
+    <MudItem xs="12"
+             sm="6">
+        <AppSwitch @bind-Value="Settings.Generation.SkipAutoAudioOnMobile"
+                   Label="モバイル通信時は音声自動作成を無効化"
+                   Disabled="@(!Settings.Generation.AutoGenerateAudio)" />
+    </MudItem>
+</SettingsPanel>

@@ -1,0 +1,12 @@
+﻿@inherits AppComponentBase
+@typeparam T
+
+<MudChipSet T="T"
+            SelectedValue="@SelectedValue"
+            SelectedValueChanged="@SelectedValueChanged"
+            Variant="Variant.Text"
+            CheckMark="false"
+            Color="Color.Primary"
+            Class="@ComputedClass">
+    @ChildContent
+</MudChipSet>

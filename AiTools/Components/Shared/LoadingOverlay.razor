@@ -1,0 +1,8 @@
+﻿@inherits AppComponentBase
+
+<MudOverlay Visible="@IsLoading"
+            Absolute="@Absolute"
+            ZIndex="@(ZIndex ?? LayoutConstants.PageLoadingOverlayZIndex)"
+            DarkBackground="true">
+    <MudProgressCircular Indeterminate="true" Size="Size.Large" Color="Color.Primary" />
+</MudOverlay>

@@ -1,0 +1,164 @@
+@inherits AppComponentBase
+
+<SettingsPanel Title="ストレージ"
+               Icon="@Icons.Material.Filled.Storage"
+               ExpandedChanged="OnExpandedChanged">
+    <MudItem xs="12">
+        <div class="sss-root">
+            @if (_isLoading && _report is null)
+            {
+                <WavyLoading ProcessingMessage="ストレージ使用量を計測中..."
+                             Class="my-2"
+                             FullWidth="true" />
+            }
+            else if (_report is not null)
+            {
+                <MudStack Spacing="2">
+                    @if (_isLoading)
+                    {
+                        <MudProgressLinear Indeterminate="true"
+                                           Color="Color.Primary" />
+                    }
+
+                    @* 合計使用量サマリー・スタックバー *@
+                    <AppPaper Class="p-2">
+                        <MudStack Spacing="2">
+                            <MudStack Row="true"
+                                      AlignItems="AlignItems.Center"
+                                      Justify="Justify.SpaceBetween">
+                                <MudStack Spacing="0">
+                                    <MudText Typo="Typo.caption">
+                                        合計使用量
+                                    </MudText>
+                                    <MudText Typo="Typo.h5"
+                                             Class="fw-bold">
+                                        @FileHelper.FormatFileSize(_report.TotalBytes)
+                                    </MudText>
+                                </MudStack>
+
+                                <AppIconButton Icon="@Icons.Material.Filled.Refresh"
+                                               Size="Size.Small"
+                                               Disabled="@_isLoading"
+                                               OnClick="LoadUsageAsync" />
+                            </MudStack>
+
+                            <MudStack Row="true"
+                                      Spacing="3">
+                                <MudText Typo="Typo.caption">
+                                    @($"永続データ: {FileHelper.FormatFileSize(_report.PermanentBytes)}")
+                                </MudText>
+                                <MudText Typo="Typo.caption">
+                                    @($"一時ファイル: {FileHelper.FormatFileSize(_report.TemporaryBytes)}")
+                                </MudText>
+                            </MudStack>
+
+                            <div class="sss-stack-bar">
+                                @foreach (var item in _report.Items.Where(x => x.Bytes > 0))
+                                {
+                                    <div class="sss-stack-segment"
+                                         style="@GetSegmentStyle(item)"
+                                         title="@($"{item.Name}: {FileHelper.FormatFileSize(item.Bytes)}")"></div>
+                                }
+                            </div>
+
+                            <MudText Typo="Typo.caption"
+                                     Class="at-line-clamp-none">
+                                @("※ アプリ内で管理しているデータとキャッシュの合計です。")
+                            </MudText>
+                        </MudStack>
+                    </AppPaper>
+
+                    @* カテゴリ別内訳リスト *@
+                    <AppPaper Class="p-2">
+                        <MudStack Spacing="1">
+                            @for (int i = 0; i < _report.Items.Count; i++)
+                            {
+                                var item = _report.Items[i];
+                                if (i > 0)
+                                {
+                                    <MudDivider />
+                                }
+
+                                <MudStack Row="true"
+                                          AlignItems="AlignItems.Center"
+                                          Justify="Justify.SpaceBetween"
+                                          Spacing="2"
+                                          Class="py-1 px-1">
+                                    <MudStack Row="true"
+                                              AlignItems="AlignItems.Center"
+                                              Spacing="2"
+                                              Style="min-width: 0;">
+                                        <span class="sss-color-dot"
+                                              style="@($"background-color: {GetColorCss(item.Category)};")"></span>
+
+                                        <MudIcon Icon="@GetIcon(item.Category)"
+                                                 Size="Size.Small"
+                                                 Color="Color.Inherit" />
+
+                                        <MudStack Spacing="0"
+                                                  Style="min-width: 0;">
+                                            <MudText Typo="Typo.body2"
+                                                     Class="fw-bold at-line-clamp-1">
+                                                @item.Name
+                                            </MudText>
+                                            <MudText Typo="Typo.caption"
+                                                     Class="at-line-clamp-1">
+                                                @($"{item.Description} ({item.FileCount:N0}件)")
+                                            </MudText>
+                                        </MudStack>
+                                    </MudStack>
+
+                                    <MudStack Row="true"
+                                              AlignItems="AlignItems.Center"
+                                              Spacing="2"
+                                              Style="flex-shrink: 0;">
+                                        <MudStack Spacing="0"
+                                                  AlignItems="AlignItems.End">
+                                            <MudText Typo="Typo.body2"
+                                                     Class="fw-bold text-nowrap">
+                                                @FileHelper.FormatFileSize(item.Bytes)
+                                            </MudText>
+                                            <MudText Typo="Typo.caption"
+                                                     Class="text-nowrap">
+                                                @($"{GetPercentage(item):F1}%")
+                                            </MudText>
+                                        </MudStack>
+
+                                        @if (GetNavigatePage(item.Category) is AppPage targetPage)
+                                        {
+                                            <AppIconButton Icon="@Icons.Material.Filled.OpenInNew"
+                                                           Size="Size.Small"
+                                                           OnClick="@(() => Logic.NavigateTo(targetPage))" />
+                                        }
+                                        else if (item.Category == StorageCategoryType.AppLogs)
+                                        {
+                                            <AppIconButton Icon="@Icons.Material.Filled.ViewList"
+                                                           Size="Size.Small"
+                                                           OnClick="@(() => Logic.OpenLogDialogAsync())" />
+                                        }
+                                        else if (item.IsTemporary)
+                                        {
+                                            <AppIconButton Icon="@Icons.Material.Filled.Delete"
+                                                           Color="Color.Error"
+                                                           Size="Size.Small"
+                                                           Disabled="@(item.Bytes == 0 || _isLoading || Logic.HasAnyActiveWorkflows)"
+                                                           OnClick="@(() => ClearCategoryAsync(item))" />
+                                        }
+                                    </MudStack>
+                                </MudStack>
+                            }
+                        </MudStack>
+                    </AppPaper>
+
+                    @* 一時ファイルの一括削除ボタン *@
+                    <AppButton Text="一時ファイルをすべて削除"
+                               Icon="@Icons.Material.Filled.CleaningServices"
+                               Color="Color.Error"
+                               FullWidth="true"
+                               Disabled="@(_report.TemporaryBytes == 0 || _isLoading || Logic.HasAnyActiveWorkflows)"
+                               OnClick="ClearAllTemporaryAsync" />
+                </MudStack>
+            }
+        </div>
+    </MudItem>
+</SettingsPanel>

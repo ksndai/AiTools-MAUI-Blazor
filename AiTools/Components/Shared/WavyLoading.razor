@@ -1,0 +1,26 @@
+﻿@inherits AppComponentBase
+
+<div class="wl-root @(FullWidth ? "w-100" : "") @(Class)">
+    @* コンポーネントの基本構造とプログレスバー *@
+    <MudStack AlignItems="@AlignItems"
+              Spacing="@Spacing">
+        <MudProgressLinear Color="White ? default : Color.Primary"
+                           Indeterminate="true"
+                           Style="@GetLinearStyle()" />
+
+        @* メッセージの波打ちアニメーション表示 *@
+        @if (!string.IsNullOrEmpty(ProcessingMessage))
+        {
+            <div @key="ProcessingMessage"
+                 class="wl-wavy-text m-1 at-line-clamp-none"
+                 style="@GetWavyTextStyle()">
+                @foreach (var (character, index) in GetDisplayCharacters())
+                {
+                    <span style="--at-wl-delay: @(index);">
+                        @character
+                    </span>
+                }
+            </div>
+        }
+    </MudStack>
+</div>

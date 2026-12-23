@@ -1,0 +1,13 @@
+﻿@inherits AppComponentBase
+
+<div class="aa-root">
+    <MudAlert Severity="@Severity"
+              Variant="Variant.Text"
+              Dense="true"
+              Class="@($"{Class}")">
+        <MudText Typo="Typo.body2"
+                 Class="at-line-clamp-none">
+            @Text
+        </MudText>
+    </MudAlert>
+</div>

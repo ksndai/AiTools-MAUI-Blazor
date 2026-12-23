@@ -1,0 +1,67 @@
+﻿@inherits AppComponentBase
+
+<div class="fwm-root"
+     style="--at-fwm-zindex: @ZIndex;">
+    @* ワークフロー実行状態に応じた表示の切り替え *@
+    @if (IsProcessing)
+    {
+        @if (!FabManagerService.IsWorkflowMessageMinimized)
+        {
+            <div class="fwm-opened">
+                @* 詳細な進捗情報を表示するパネル *@
+                <AppFloatingPaper>
+                    <MudStack Spacing="2"
+                              Class="p-1">
+
+                        @foreach (var workflow in RunningWorkflows)
+                        {
+                            <AppPaper Class="p-1 w-100">
+                                <MudStack @key="workflow.Key"
+                                          Spacing="0"
+                                          AlignItems="AlignItems.Start"
+                                          Justify="Justify.Center"
+                                          @onclick="@(() => NavigateToPage(workflow.Key))"
+                                          Class="w-100 cursor-pointer">
+
+                                    @* 実行中の親タスク情報のレンダリング *@
+                                    <WavyLoading Spacing="0"
+                                                 LinearHeight="1"
+                                                 FontSize="1.05"
+                                                 AlignItems="AlignItems.Start"
+                                                 ProcessingMessage="@workflow.Value.ParentMessage"
+                                                 White="true"
+                                                 FullWidth="true" />
+
+                                    @* 階層構造を持つサブタスク一覧の表示 *@
+                                    @if (workflow.Value.Descendants.Any())
+                                    {
+                                        <MudStack Spacing="0"
+                                                  AlignItems="AlignItems.Start"
+                                                  Justify="Justify.Center"
+                                                  Class="w-100">
+                                            @foreach (var item in workflow.Value.Descendants)
+                                            {
+                                                <MudText Class="at-line-clamp-none"
+                                                         Typo="Typo.caption">
+                                                    @($"{DisplayTextHelper.GetTreeIndent(item.Level)}{item.Message}")
+                                                </MudText>
+                                            }
+                                        </MudStack>
+                                    }
+                                </MudStack>
+                            </AppPaper>
+                        }
+                    </MudStack>
+                </AppFloatingPaper>
+            </div>
+        }
+        else
+        {
+            @* 最小化表示時のプログレスインジケーター *@
+            <div class="fwm-minimized">
+                <MudProgressLinear Indeterminate="true"
+                                   Style="height: 2px;" />
+            </div>
+        }
+    }
+</div>

@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application
+    android:allowBackup="true"
+    android:supportsRtl="true"
+    android:icon="@mipmap/icon">
+
+    <service
+      android:name="AiTools.Platforms.Android.Services.MediaNotificationService"
+      android:foregroundServiceType="mediaPlayback"
+      android:exported="false" />
+
+    <service
+      android:name="AiTools.Platforms.Android.Services.WorkflowForegroundService"
+      android:foregroundServiceType="dataSync"
+      android:exported="false" />
+
+    <service
+      android:name="AiTools.Platforms.Android.Services.AndroidLifecycleService"
+      android:exported="false" />
+  </application>
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+</manifest>

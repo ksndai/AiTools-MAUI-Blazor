@@ -1,0 +1,5 @@
+.fab-root ::deep .fab-container {
+    position: fixed;
+    bottom: var(--at-fab-bottom);
+    z-index: var(--at-fab-zindex);
+}

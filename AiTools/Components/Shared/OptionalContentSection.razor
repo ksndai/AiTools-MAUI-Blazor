@@ -1,0 +1,51 @@
+﻿@inherits AppComponentBase
+
+@if (HasContent)
+{
+    @* コンテンツがある場合は中身（CollapsibleSection等）を表示 *@
+    @ChildContent
+}
+else if (IsProcessing)
+{
+    @* 処理中はローディングとキャンセルボタンを表示 *@
+    <AppPaper>
+        <MudStack Class="h-100 w-100 p-3" AlignItems="AlignItems.Center" Justify="Justify.Center" Spacing="2">
+            <WavyLoading ProcessingMessage="@($"{Title}を生成中...")" />
+            <MudStack Row="true"
+                      AlignItems="AlignItems.Center"
+                      Justify="Justify.Center"
+                      Spacing="3">
+
+                <CancelButton OnClick="OnCancel"
+                              Size="Size.Small" />
+
+                @Actions
+            </MudStack>
+        </MudStack>
+    </AppPaper>
+}
+else
+{
+    @* 未生成の場合は生成ボタンを表示 *@
+    <AppPaper>
+        <MudStack Class="h-100 w-100 p-3"
+                  AlignItems="AlignItems.Center"
+                  Justify="Justify.Center"
+                  Spacing="2">
+            <MudStack Row="true"
+                      AlignItems="AlignItems.Center"
+                      Justify="Justify.Center"
+                      Wrap="Wrap.Wrap"
+                      Spacing="3">
+
+                <AppButton Text="@($"{Title}を生成")"
+                           OnClick="OnGenerate"
+                           Size="Size.Small"
+                           Disabled="@Disabled"
+                           Icon="@Icon" />
+
+                @Actions
+            </MudStack>
+        </MudStack>
+    </AppPaper>
+}

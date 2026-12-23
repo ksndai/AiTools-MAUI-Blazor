@@ -1,0 +1,68 @@
+@attribute [Route(AppRoutes.YouTubePage)]
+@inherits GenerationPageBase<YouTubePageState>
+
+<AppPageBase Feature="Feature">
+    <ChildContent>
+        <GenerationLayout UrlInputLabel="YouTube動画のURL"
+                          UrlInputPlaceholder="https://www.youtube.com/watch?v=..."
+                          Feature="@Feature"
+                          State="@state"
+                          OnUrlChanged="HandleUrlChanged"
+                          OnCreateNewPage="CreateNewPage"
+                          OnDelete="HandleCurrentHistoryDeletedAsync">
+
+            <CustomActions>
+                <MudGrid Spacing="1" Justify="Justify.Center">
+
+                    <MudItem xs="12" md="@(state.InputMethod == YouTubeInputMethod.AudioAndStt ? 6 : 12)">
+                        <SettingsSelect TValue="YouTubeInputMethod"
+                                        Label="@(PropertyDisplayHelper.GetDisplayName<YouTubeSettings, YouTubeInputMethod>(s => s.InputMethod))"
+                                        Items="@YouTubeInputMethods.All"
+                                        @bind-Value="@state.InputMethod" />
+                    </MudItem>
+
+                    @if (state.InputMethod == YouTubeInputMethod.AudioAndStt)
+                    {
+                        <MudItem xs="12" md="6">
+                            <SettingsSelect TValue="GeminiTranscriptionMode"
+                                            Label="@(PropertyDisplayHelper.GetDisplayName<AiSettings, GeminiTranscriptionMode>(s => s.GeminiTranscriptionMode))"
+                                            Items="@SupportedGeminiTranscriptionModes.All"
+                                            @bind-Value="@state.GeminiTranscriptionMode" />
+                        </MudItem>
+                    }
+
+                    <MudItem xs="12">
+                        <SettingsSelect TValue="YouTubeCommentOrderType"
+                                        Label="@(PropertyDisplayHelper.GetDisplayName<YouTubeSettings, YouTubeCommentOrderType>(s => s.CommentOrder))"
+                                        Items="@YouTubeCommentSortOrders.All"
+                                        @bind-Value="@state.CommentOrder" />
+                    </MudItem>
+
+                </MudGrid>
+            </CustomActions>
+
+            <ActionButtons>
+                <AppIconButton Icon="@Icons.Material.Filled.OpenInNew"
+                               OnClick="async () => await Logic.OpenAsync(state.Url)"
+                               Disabled="YouTubeUrlParser.GetVideoInfo(state.Url) is null" />
+            </ActionButtons>
+
+            <ChildContent>
+                <MudStack Spacing="1">
+                    @if (!string.IsNullOrWhiteSpace(state.VideoId))
+                    {
+                        <CollapsibleSection Title="動画">
+                            <ChildContent>
+                                <YouTubePlayer VideoId="@state.VideoId" Style="max-width: 600px;" />
+                            </ChildContent>
+                        </CollapsibleSection>
+                    }
+
+                    <ResultSection State="@state"
+                                   ContentTitle="概要欄" />
+                </MudStack>
+            </ChildContent>
+
+        </GenerationLayout>
+    </ChildContent>
+</AppPageBase>

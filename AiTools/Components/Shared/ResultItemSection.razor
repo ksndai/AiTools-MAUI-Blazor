@@ -1,0 +1,55 @@
+﻿@inherits AppComponentBase
+
+<MudItem xs="12">
+    <div>
+        <OptionalContentSection Title="@EffectiveTitle"
+                                HasContent="@HasContent"
+                                IsProcessing="@IsProcessing"
+                                Disabled="@Logic.HasActiveWorkflow(State.HistoryId)"
+                                Icon="@Icon"
+                                OnGenerate="@Generate"
+                                OnCancel="@Cancel">
+
+            <Actions>
+                <LlmLogIconButton HistoryId="@State.HistoryId"
+                                  TaskType="@TaskType"
+                                  Size="Size.Small" />
+            </Actions>
+
+            <ChildContent>
+                <CollapsibleSection Title="@EffectiveTitle"
+                                    Expanded="true"
+                                    Content="@Content"
+                                    Icon="@Icon">
+                    <HeaderActions>
+                        <LlmLogIconButton HistoryId="@State.HistoryId"
+                                          TaskType="@TaskType"
+                                          Size="Size.Small" />
+
+                        <CopyIconButton Text="@EffectiveCopyText"
+                                        Size="Size.Small" />
+
+                        <RegenerateButton IsProcessing="@IsProcessing"
+                                          Disabled="@(!IsProcessing && Logic.HasActiveWorkflow(State.HistoryId))"
+                                          OnRegenerate="@Generate"
+                                          OnCancel="@Cancel" />
+
+                        @if (ShowAudio)
+                        {
+                            <AudioPlayOrTtsButton AudioId="@AudioId"
+                                                  TtsArgs="@TtsArgs"
+                                                  Page="@State.Page"
+                                                  Id="@State.HistoryId"
+                                                  TaskType="@TaskType"
+                                                  Style="height: 30px;" />
+                        }
+                    </HeaderActions>
+                    <ChildContent>
+                        @ChildContent
+                    </ChildContent>
+                </CollapsibleSection>
+            </ChildContent>
+
+        </OptionalContentSection>
+    </div>
+</MudItem>

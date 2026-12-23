@@ -1,0 +1,137 @@
+﻿@inherits AppComponentBase
+
+<SettingsPanel Title="システム"
+               Icon="@Icons.Material.Filled.DisplaySettings">
+    @* UIおよび外観に関する設定 *@
+    <SettingTitle Title="UI・デザイン"
+                  IsTop="true" />
+
+    <MudItem xs="12">
+        <AppSwitch @bind-Value="Settings.Ui.IsWorkflowMessageMinimized"
+                   Label="実行ログを初期状態で最小化" />
+    </MudItem>
+
+    @* ログの確認および出力設定 *@
+    <SettingTitle Title="ログ・解析"
+                  DetailText="ログには機密情報が含まれる場合があります。" />
+
+    <MudItem xs="12">
+        <AppSelect @bind-Value="Settings.Logging.MinimumLevel"
+                   For="@(() => Settings.Logging.MinimumLevel)"
+                   HelperText="出力する最小ログレベルを設定します。">
+            @foreach (var level in SupportedLogLevels.All)
+            {
+                <MudSelectItem Value="@level.Type">@level.DisplayName</MudSelectItem>
+            }
+        </AppSelect>
+    </MudItem>
+
+    <MudItem xs="12"
+             sm="4">
+        <AppButton Text="ログ表示"
+                   OnClick="ShowLogDialog"
+                   FullWidth="true"
+                   Icon="@Icons.Material.Filled.ViewList" />
+    </MudItem>
+
+    <MudItem xs="12"
+             sm="4">
+        <AppButton Text="ログファイルをエクスポート"
+                   OnClick="@(LogExport)"
+                   FullWidth="true"
+                   Icon="@Icons.Material.Filled.Upload" />
+    </MudItem>
+
+    <MudItem xs="12"
+             sm="4">
+        <AppButton Text="ログを共有"
+                   OnClick="@(ShareLogs)"
+                   FullWidth="true"
+                   Icon="@Icons.Material.Filled.Share" />
+    </MudItem>
+
+    @* 設定のインポート・エクスポート設定 *@
+    <SettingTitle Title="設定バックアップ・復元" />
+
+    <MudItem xs="12"
+             sm="4">
+        <AppButton Text="設定のエクスポート"
+                   OnClick="ExportSettings"
+                   FullWidth="true"
+                   Icon="@Icons.Material.Filled.Upload" />
+    </MudItem>
+
+    <MudItem xs="12"
+             sm="4">
+        <AppButton Text="設定のインポート"
+                   OnClick="ImportSettings"
+                   FullWidth="true"
+                   Icon="@Icons.Material.Filled.Download" />
+    </MudItem>
+
+    <MudItem xs="12"
+             sm="4">
+        <AppButton Text="設定を共有"
+                   OnClick="ShareSettings"
+                   FullWidth="true"
+                   Icon="@Icons.Material.Filled.Share" />
+    </MudItem>
+
+    @* 履歴のインポート・エクスポート設定 *@
+    <SettingTitle Title="履歴バックアップ・復元" />
+
+    <MudItem xs="12">
+        <AppSelect T="HistoryRetentionPeriod"
+                   @bind-Value="Settings.History.RetentionPeriod"
+                   For="@(() => Settings.History.RetentionPeriod)"
+                   HelperText="指定日数を経過した古い履歴を起動時に自動削除します。">
+            @foreach (var period in HistoryRetentionPeriods.All)
+            {
+                <MudSelectItem Value="@period.Type">@period.DisplayName</MudSelectItem>
+            }
+        </AppSelect>
+    </MudItem>
+
+    <MudItem xs="12"
+             sm="4">
+        <AppButton Text="履歴のエクスポート"
+                   OnClick="ExportHistory"
+                   FullWidth="true"
+                   Icon="@Icons.Material.Filled.Upload" />
+    </MudItem>
+
+    <MudItem xs="12"
+             sm="4">
+        <AppButton Text="履歴のインポート"
+                   OnClick="ImportHistory"
+                   FullWidth="true"
+                   Icon="@Icons.Material.Filled.Download" />
+    </MudItem>
+
+    <MudItem xs="12"
+             sm="4">
+        <AppButton Text="履歴を共有"
+                   OnClick="ShareHistory"
+                   FullWidth="true"
+                   Icon="@Icons.Material.Filled.Share" />
+    </MudItem>
+
+    <SettingTitle Title="トラブルシューティング" />
+
+    <MudItem xs="12">
+        <RecreateDatabaseButton FullWidth="true" />
+    </MudItem>
+
+    @* デバッグモード専用の検証ツール *@
+    @if (FeatureService.IsDebugBuild)
+    {
+        <SettingTitle Title="開発者向けツール" />
+
+        <MudItem xs="12">
+            <AppButton Text="UIエラー強制発生"
+                       Color="Color.Error"
+                       FullWidth="true"
+                       OnClick="@(() => { throw new Exception("テストのUIエラーです。"); })" />
+        </MudItem>
+    }
+</SettingsPanel>

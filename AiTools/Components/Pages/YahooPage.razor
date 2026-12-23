@@ -1,0 +1,42 @@
+@attribute [Route(AppRoutes.YahooPage)]
+@inherits GenerationPageBase<YahooPageState>
+
+<AppPageBase Feature="Feature">
+    <ChildContent>
+        <GenerationLayout UrlInputLabel="Yahoo!ニュースの記事URL"
+                             UrlInputPlaceholder="https://news.yahoo.co.jp/..."
+                             Feature="Feature"
+                             State="@state"
+                             OnUrlChanged="HandleUrlChanged"
+                             OnCreateNewPage="CreateNewPage"
+                             OnDelete="HandleCurrentHistoryDeletedAsync">
+
+            <CustomActions>
+                <MudGrid Spacing="1" Justify="Justify.Center">
+                    <MudItem xs="12">
+                        <SettingsSelect TValue="YahooCommentOrderType"
+                                        Label="@(PropertyDisplayHelper.GetDisplayName<YahooSettings, YahooCommentOrderType>(s => s.CommentOrder))"
+                                        Items="@YahooNewsSortOrders.All"
+                                        @bind-Value="@state.CommentOrder" />
+                    </MudItem>
+                </MudGrid>
+            </CustomActions>
+
+            <ActionButtons>
+                <AppIconButton Icon="@Icons.Material.Filled.OpenInNew"
+                               OnClick="async () => await Logic.OpenAsync(state.Url)"
+                               Disabled="YahooNewsUrlValidator.GetValidUrl(state.Url) is null" />
+
+                <AppIconButton Icon="@Icons.Material.Filled.Chat"
+                               OnClick="() => OpenCommentPageAsync(state.Url)"
+                               Disabled="YahooNewsUrlValidator.GetValidUrl(state.Url) is null" />
+            </ActionButtons>
+
+            <ChildContent>
+                <ResultSection State="@state"
+                               ContentTitle="記事本文" />
+            </ChildContent>
+
+        </GenerationLayout>
+    </ChildContent>
+</AppPageBase>

@@ -1,0 +1,189 @@
+﻿@inherits AppComponentBase
+
+@* ダイアログの全体構造 *@
+<AppDialogBase Width="300px"
+               IsCloseOnly="true">
+    <ChildContent>
+        @if (Data is not null)
+        {
+            <MudStack Spacing="2"
+                      Class="px-2">
+
+                @* 基本情報の表示セクション *@
+                <MudStack Spacing="1">
+                    <MudText Color="Color.Warning"
+                             Typo="Typo.subtitle2"
+                             Class="fw-bold px-1">
+                        基本情報
+                    </MudText>
+                    <MudGrid Spacing="1"
+                             Class="align-center">
+                        <MudItem xs="6">
+                            <MudText Typo="Typo.body2"
+                                     Class="fw-bold gray-text px-1">
+                                キーラベル
+                            </MudText>
+                        </MudItem>
+                        <MudItem xs="6"
+                                 Class="d-flex justify-end">
+                            <MudText Typo="Typo.body2">
+                                @NetworkLogHelper.MaskSecret(Data.Label)
+                            </MudText>
+                        </MudItem>
+
+                        <MudItem xs="6">
+                            <MudText Typo="Typo.body2"
+                                     Class="fw-bold gray-text px-1">
+                                アカウント状態
+                            </MudText>
+                        </MudItem>
+                        <MudItem xs="6"
+                                 Class="d-flex justify-end">
+                            @if (Data.IsFreeTier)
+                            {
+                                <MudChip T="string"
+                                         Color="Color.Inherit"
+                                         Size="Size.Small"
+                                         Variant="Variant.Filled"
+                                         Class="ma-0">
+                                    無料ティア
+                                </MudChip>
+                            }
+                            else
+                            {
+                                <MudChip T="string"
+                                         Color="Color.Primary"
+                                         Size="Size.Small"
+                                         Variant="Variant.Filled"
+                                         Class="ma-0">
+                                    有料ティア
+                                </MudChip>
+                            }
+                        </MudItem>
+                    </MudGrid>
+                </MudStack>
+
+                <MudDivider />
+
+                @* クレジット使用状況の表示セクション *@
+                <MudStack Spacing="1">
+                    <MudText Color="Color.Warning"
+                             Typo="Typo.subtitle2"
+                             Class="fw-bold px-1">
+                        クレジット使用状況 ($)
+                    </MudText>
+                    <MudGrid Spacing="1"
+                             Class="align-center">
+                        <MudItem xs="6">
+                            <MudText Typo="Typo.body2"
+                                     Class="fw-bold px-1">
+                                累計
+                            </MudText>
+                        </MudItem>
+                        <MudItem xs="6"
+                                 Class="d-flex justify-end">
+                            <MudText Typo="Typo.body2"
+                                     Class="fw-bold">
+                                $@FormatMoney(Data.Usage)
+                            </MudText>
+                        </MudItem>
+
+                        <MudItem xs="6">
+                            <MudText Typo="Typo.body2"
+                                     Class="gray-text px-1">
+                                今月
+                            </MudText>
+                        </MudItem>
+                        <MudItem xs="6"
+                                 Class="d-flex justify-end">
+                            <MudText Typo="Typo.body2">
+                                $@FormatMoney(Data.UsageMonthly)
+                            </MudText>
+                        </MudItem>
+
+                        <MudItem xs="6">
+                            <MudText Typo="Typo.body2"
+                                     Class="gray-text px-1">
+                                今週
+                            </MudText>
+                        </MudItem>
+                        <MudItem xs="6"
+                                 Class="d-flex justify-end">
+                            <MudText Typo="Typo.body2">
+                                $@FormatMoney(Data.UsageWeekly)
+                            </MudText>
+                        </MudItem>
+
+                        <MudItem xs="6">
+                            <MudText Typo="Typo.body2"
+                                     Class="gray-text px-1">
+                                今日
+                            </MudText>
+                        </MudItem>
+                        <MudItem xs="6"
+                                 Class="d-flex justify-end">
+                            <MudText Typo="Typo.body2">
+                                $@FormatMoney(Data.UsageDaily)
+                            </MudText>
+                        </MudItem>
+                    </MudGrid>
+                </MudStack>
+
+                <MudDivider />
+
+                @* 使用制限設定の表示セクション *@
+                <MudStack Spacing="1">
+                    <MudText Color="Color.Warning"
+                             Typo="Typo.subtitle2"
+                             Class="fw-bold px-1">
+                        使用制限設定
+                    </MudText>
+                    <MudGrid Spacing="1"
+                             Class="align-center">
+                        <MudItem xs="6">
+                            <MudText Typo="Typo.body2"
+                                     Class="fw-bold gray-text px-1">
+                                上限設定
+                            </MudText>
+                        </MudItem>
+                        <MudItem xs="6"
+                                 Class="d-flex justify-end">
+                            <MudText Typo="Typo.body2">
+                                @(Data.Limit.HasValue ? $"${FormatMoney(Data.Limit.Value)}" : "無制限")
+                            </MudText>
+                        </MudItem>
+
+                        @if (Data.Limit.HasValue)
+                        {
+                            <MudItem xs="6">
+                                <MudText Typo="Typo.body2"
+                                         Class="fw-bold gray-text px-1">
+                                    残り枠
+                                </MudText>
+                            </MudItem>
+                            <MudItem xs="6"
+                                     Class="d-flex justify-end">
+                                <MudText Typo="Typo.body2">
+                                    $@FormatMoney(Data.LimitRemaining ?? 0)
+                                </MudText>
+                            </MudItem>
+                        }
+                    </MudGrid>
+                </MudStack>
+
+            </MudStack>
+        }
+        else
+        {
+            @* データが空の場合の表示セクション *@
+            <MudStack Spacing="2"
+                      AlignItems="AlignItems.Center"
+                      Class="py-2">
+                <MudText Typo="Typo.body1"
+                         Color="Color.Inherit">
+                    データがありません。
+                </MudText>
+            </MudStack>
+        }
+    </ChildContent>
+</AppDialogBase>

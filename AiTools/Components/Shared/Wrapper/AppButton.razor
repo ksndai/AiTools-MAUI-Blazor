@@ -1,0 +1,21 @@
+﻿@inherits AppComponentBase
+
+<MudButton Variant="Variant.Filled"
+           Color="@Color"
+           Size="@Size"
+           StartIcon="@Icon"
+           FullWidth="@FullWidth"
+           Disabled="@Disabled"
+           OnClick="@OnClick"
+           Class="@($"at-floating-shadow-low {Class}")"
+           Style="@Style">
+    @if (!string.IsNullOrEmpty(Text))
+    {
+        <MudText Typo="Typo.body2"
+                 Class="at-line-clamp-1"
+                 Style="line-height: 24px;">
+            @Text
+        </MudText>
+    }
+    @ChildContent
+</MudButton>

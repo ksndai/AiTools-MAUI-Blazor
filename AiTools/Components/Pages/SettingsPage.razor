@@ -1,0 +1,35 @@
+@attribute [Route(AppRoutes.SettingsPage)]
+@inherits PageBase
+
+<AppPageBase Feature="Feature" IsProcessing="_isProcessing">
+    <ChildContent>
+        @* 設定セクション群 *@
+        <div @key="_formKey">
+            <MudExpansionPanels MultiExpansion="false"
+                                Elevation="0"
+                                Gutters="false">
+
+                @* AI基本設定 *@
+                <AiSettingsSection Settings="settings" />
+
+                @* 生成パラメータ設定 *@
+                <GenerationSettingsSection Settings="settings" />
+
+                @* 外部連携設定 *@
+                <ExternalServicesSettingsSection Settings="settings" />
+
+                @* オーディオ再生設定 *@
+                <AudioPlaybackSettingsSection Settings="settings" />
+
+                @* ストレージ使用量設定 *@
+                <StorageSettingsSection />
+
+                @* システムメンテナンス設定 *@
+                <SystemMaintenanceSettingsSection Settings="settings"
+                                                  IsProcessingChanged="OnIsProcessingChanged"
+                                                  OnSettingsImported="HandleSettingsImported" />
+
+            </MudExpansionPanels>
+        </div>
+    </ChildContent>
+</AppPageBase>

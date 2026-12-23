@@ -1,0 +1,20 @@
+﻿@inherits AppComponentBase
+
+@if (IsProcessing)
+{
+    <CancelButton OnClick="OnCancel"
+                  FullWidth="@FullWidth"
+                  Size="@Size" />
+}
+else
+{
+    <AppButton Text="@Text"
+               Color="@Color"
+               Size="@Size"
+               Icon="@Icon"
+               FullWidth="@FullWidth"
+               Disabled="@Disabled"
+               OnClick="@OnClick"
+               Class="@Class"
+               Style="@Style" />
+}

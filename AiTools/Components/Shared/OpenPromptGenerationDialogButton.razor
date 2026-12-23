@@ -1,0 +1,15 @@
+﻿@inherits AppComponentBase
+
+@if (IsIcon)
+{
+    <AppIconButton Icon="@Icons.Material.Filled.RateReview"
+                   Size="@Size"
+                   OnClick="() => Logic.OpenPromptGenerationDialogAsync(HistoryId ?? Guid.NewGuid())" />
+}
+else
+{
+    <AppButton Icon="@Icons.Material.Filled.RateReview"
+                   Size="@Size"
+                   Text="プロンプト確認"
+                   OnClick="() => Logic.OpenPromptGenerationDialogAsync(HistoryId ?? Guid.NewGuid())" />
+}

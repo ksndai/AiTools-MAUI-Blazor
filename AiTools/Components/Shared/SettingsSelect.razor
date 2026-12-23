@@ -1,0 +1,15 @@
+﻿@inherits AppComponentBase
+@typeparam TValue
+
+<AppSelect Value="@Value"
+           ValueChanged="@ValueChanged"
+           Label="@Label"
+           Disabled="@Disabled">
+    @if (Items is not null)
+    {
+        @foreach (var item in Items)
+        {
+            <MudSelectItem Value="@item.Type">@item.DisplayName</MudSelectItem>
+        }
+    }
+</AppSelect>

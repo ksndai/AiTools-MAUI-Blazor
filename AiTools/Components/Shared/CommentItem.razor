@@ -1,0 +1,73 @@
+﻿@* 再帰的に自分自身を呼び出す構造 *@
+<div>
+    <MudStack Row="true" AlignItems="AlignItems.Stretch" Spacing="3" Class="p-1">
+        <MudIcon Icon="@Icons.Material.Filled.Comment"
+                 Color="@(Comment.UserType != CommentUserType.Normal ? Color.Warning : Color.Inherit)"
+                 Size="Size.Small"
+                 Class="mt-1" />
+        <MudStack Spacing="1" Class="flex-grow-1">
+            <MudStack AlignItems="AlignItems.Stretch" Spacing="0">
+                @if (Comment.UserType != CommentUserType.Normal)
+                {
+                    <MudText Typo="Typo.body1" Class="fw-bold" Color="Color.Inherit">
+                        @(Comment.GetAuthorDisplay())
+                    </MudText>
+                }
+
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="2">
+
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+                        @if (Comment.PostedAt.HasValue)
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Inherit" Class="text-nowrap">
+                                @Comment.GetDateDisplay()
+                            </MudText>
+                        }
+
+                        @if (Comment.LikeCount > 0)
+                        {
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                                <MudIcon Icon="@Icons.Material.Filled.ThumbUp"
+                                         Color="Color.Inherit"
+                                         Style="margin-top: 1px; font-size: 13px;" />
+                                <MudText Typo="Typo.caption" Class="text-nowrap">
+                                    @Comment.LikeCount.ToString("N0")
+                                </MudText>
+                            </MudStack>
+                        }
+                    </MudStack>
+
+                    @if (!string.IsNullOrEmpty(DisplayId))
+                    {
+                        <MudStack Row="true" AlignItems="AlignItems.Center">
+                            <MudText Typo="Typo.caption"
+                                     Color="Color.Inherit"
+                                     Class="text-nowrap">
+                                @($"ID: {DisplayId}")
+                            </MudText>
+                        </MudStack>
+                    }
+                </MudStack>
+            </MudStack>
+
+            <MudText Typo="Typo.body1"
+                     Class="at-line-clamp-none">
+                @Comment.Text
+            </MudText>
+        </MudStack>
+    </MudStack>
+
+    @if (Comment.Replies is not null && Comment.Replies.Any())
+    {
+        <MudStack Spacing="1" Class="ml-5 pl-2 my-1" Style="border-left: 2px solid var(--mud-palette-lines-default);">
+            @{
+                int replyIndex = 1;
+            }
+            @foreach (var reply in Comment.Replies)
+            {
+                var childId = $"{DisplayId}-{replyIndex++}";
+                <CommentItem Comment="reply" DisplayId="@childId" />
+            }
+        </MudStack>
+    }
+</div>

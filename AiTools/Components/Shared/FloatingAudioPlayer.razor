@@ -1,0 +1,109 @@
+﻿@inherits AppComponentBase
+
+<div class="fap-root">
+    @* プレイヤー全体のレイアウト構造と表示制御 *@
+    @if (FabManagerService.IsPlayerVisible)
+    {
+        <div class="fap-fixed-bottom"
+             style="@($"z-index: {ZIndex}; height: {Height}px;")">
+            <AppFloatingPaper Class="p-1 w-100 h-100">
+
+                <LoadingOverlay IsLoading="@(AudioPlaybackService.CurrentState == PlayerState.Loading)"
+                                Absolute="true" />
+
+                <MudStack Row="true"
+                          Class="w-100 h-100 px-2"
+                          AlignItems="AlignItems.Center"
+                          Spacing="1">
+
+                    @* トラック情報と再生位置の制御 *@
+                    <MudStack Class="flex-grow-1 h-100"
+                              Spacing="1"
+                              Style="min-width: 0;">
+
+                        @if (!Disabled)
+                        {
+                            @* コンテンツのタイトル表示 *@
+                            <MudStack Row="true"
+                                      Class="fap-marquee-container flex-grow-1 fap-clickable"
+                                      AlignItems="AlignItems.Center"
+                                      @onclick="@NavigateToAssociatedPage">
+                                <div class="fap-marquee-content">
+                                    <MudText Typo="Typo.subtitle1"
+                                             Color="@Color.Primary"
+                                             Class="fw-bold">
+                                        @ActiveAudioTracker?.CurrentRequest?.Title
+                                    </MudText>
+                                </div>
+                            </MudStack>
+                        }
+                        else
+                        {
+                            <MudSpacer />
+                        }
+
+                        @* シークバーとタイムスタンプ *@
+                        <MudStack Row="true"
+                                  Spacing="1"
+                                  Justify="Justify.SpaceBetween">
+                            <MudText @onclick="PreviousAsync"
+                                     Typo="Typo.caption"
+                                     Class="fap-clickable"
+                                     Style="line-height: 1;">
+                                @FormatTime(_displayPosition)
+                            </MudText>
+                            <MudText Typo="Typo.caption"
+                                     Style="line-height: 1;">
+                                @FormatTime(AudioPlaybackService.Duration)
+                            </MudText>
+                        </MudStack>
+
+                        <MudSlider T="double"
+                                   Value="@_displayPosition"
+                                   ValueChanged="@OnSeekAsync"
+                                   Size="Size.Small"
+                                   Min="0"
+                                   Max="AudioPlaybackService.Duration"
+                                   Variant="Variant.Filled"
+                                   Color="Color.Warning"
+                                   Immediate="true"
+                                   Class="px-2" />
+                    </MudStack>
+
+                    @* 再生速度の調整機能 *@
+                    <MudStack Style="max-width: 120px; min-width: 90px; width: 25%;"
+                              Class="h-100"
+                              AlignItems="AlignItems.Center"
+                              Justify="Justify.Center"
+                              Spacing="1">
+                        <MudSlider T="double"
+                                   Value="AudioPlaybackService.CurrentPlaybackRate"
+                                   Max="AudioConstants.PlaybackLimit.MaxRate"
+                                   Min="AudioConstants.PlaybackLimit.MinRate"
+                                   Step="AudioConstants.PlaybackLimit.RateStep"
+                                   Color="Color.Warning"
+                                   TickMarks="true"
+                                   Immediate="true"
+                                   Size="Size.Small"
+                                   ValueChanged="(r) => AudioPlaybackService.SetPlaybackRateAsync(r)"
+                                   Disabled="@Disabled"
+                                   Class="align-content-center px-2" />
+
+                        <MudText Typo="Typo.subtitle1"
+                                 Class="fap-clickable fw-bold align-content-center"
+                                 Style="line-height: 1;"
+                                 Color="@Color.Primary"
+                                 @onclick="SetDefaultPlaybackRate">
+                            @($"x{AudioPlaybackService.CurrentPlaybackRate:F2}")
+                        </MudText>
+                    </MudStack>
+
+                    @* アクション実行用のボタンコンポーネント *@
+                    <AudioPlayerButton Request="@ActiveAudioTracker.CurrentRequest"
+                                       Disabled="@Disabled" />
+
+                </MudStack>
+            </AppFloatingPaper>
+        </div>
+    }
+</div>

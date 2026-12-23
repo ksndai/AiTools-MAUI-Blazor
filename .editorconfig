@@ -1,0 +1,4 @@
+﻿[*.cs]
+
+# CA1873: 潜在的に高価なログを避ける
+dotnet_diagnostic.CA1873.severity = none

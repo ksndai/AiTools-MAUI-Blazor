@@ -1,0 +1,80 @@
+﻿@inherits AppComponentBase
+
+@* コンポーネント外装 *@
+<div class="cs-root">
+    <AppPaper Class="h-100 w-100">
+
+        <div class="h-100 w-100">
+            @* 開閉パネルセクション *@
+            <MudExpansionPanel Gutters="false"
+                               @bind-Expanded="@Expanded"
+                               Class="h-100 w-100"
+                               HideIcon="@(HeaderActions is not null)"
+                               HeaderClass="p-1 at-sticky-header">
+
+                <TitleContent>
+                    @* ヘッダーレイアウト *@
+                    <MudStack Spacing="0">
+                        <MudStack Row="true"
+                                  Justify="Justify.SpaceBetween"
+                                  AlignItems="AlignItems.Center"
+                                  Wrap="Wrap.Wrap"
+                                  style="padding: 10px;"
+                                  Spacing="2">
+
+                            @* アイコンおよびタイトル表示 *@
+                            @if (!string.IsNullOrWhiteSpace(Icon))
+                            {
+                                <MudIcon Icon="@Icon"
+                                         Color="Color.Warning" />
+                            }
+
+                            <MudText Typo="Typo.h6"
+                                     Color="Color.Warning"
+                                     Style="width: 0px;"
+                                     Class="at-line-clamp-1 flex-grow-1 fw-bold">
+                                @Title
+                            </MudText>
+
+                            @* 外部から注入されたヘッダーアクション *@
+                            @if (HeaderActions is not null)
+                            {
+                                <MudStack Row="true"
+                                          Justify="Justify.SpaceBetween"
+                                          AlignItems="AlignItems.Center"
+                                          Spacing="2">
+                                    @HeaderActions
+                                </MudStack>
+                            }
+                        </MudStack>
+
+                        @if (Expanded)
+                        {
+                            <MudDivider Class="border" />
+                        }
+                    </MudStack>
+                </TitleContent>
+
+                <ChildContent>
+                    @* コンテンツ表示エリア *@
+                    <div>
+                        @if (!string.IsNullOrEmpty(Content))
+                        {
+                            <MarkdownRenderer Content="@Content"
+                                              Class="py-2"
+                                              Style="padding: 12px;" />
+                        }
+                        else if (ChildContent is not null)
+                        {
+                            <div class="p-1">
+                                @ChildContent
+                            </div>
+                        }
+                    </div>
+                </ChildContent>
+
+            </MudExpansionPanel>
+        </div>
+
+    </AppPaper>
+</div>

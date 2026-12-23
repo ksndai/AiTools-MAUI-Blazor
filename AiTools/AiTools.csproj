@@ -1,0 +1,102 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+    <PropertyGroup>
+        <TargetFrameworks>net$(AppNetVersion)-android;net$(AppNetVersion)-windows$(AppWindowsVersion)</TargetFrameworks>
+        <OutputType>Exe</OutputType>
+        <RootNamespace>AiTools</RootNamespace>
+        <UseMaui>true</UseMaui>
+        <SingleProject>true</SingleProject>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <EnableDefaultCssItems>false</EnableDefaultCssItems>
+        <Nullable>enable</Nullable>
+        <PublishTrimmed>false</PublishTrimmed>
+        <PublishReadyToRun>false</PublishReadyToRun>
+        <DefaultLanguage>ja</DefaultLanguage>
+        <ApplicationTitle>AiTools</ApplicationTitle>
+        <ApplicationId>AiTools</ApplicationId>
+        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+        <ApplicationVersion>1</ApplicationVersion>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(TargetFramework)' == 'net$(AppNetVersion)-android'">
+        <SupportedOSPlatformVersion>$(AndroidMinVersion)</SupportedOSPlatformVersion>
+        <TargetPlatformVersion>$(AndroidTargetVersion)</TargetPlatformVersion>
+        <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
+        <AndroidPackageFormat>apk</AndroidPackageFormat>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net$(AppNetVersion)-android|AnyCPU' And '$(AITOOLS_KEYSTORE_PATH)' != ''">
+        <AndroidKeyStore>True</AndroidKeyStore>
+        <AndroidSigningKeyStore>$(AITOOLS_KEYSTORE_PATH)</AndroidSigningKeyStore>
+        <AndroidSigningStorePass>$(AITOOLS_KEYSTORE_PASS)</AndroidSigningStorePass>
+        <AndroidSigningKeyAlias>$(AITOOLS_KEY_ALIAS)</AndroidSigningKeyAlias>
+        <AndroidSigningKeyPass>$(AITOOLS_KEY_PASS)</AndroidSigningKeyPass>
+        <AcceptAndroidSDKLicenses>true</AcceptAndroidSDKLicenses>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(TargetFramework)' == 'net$(AppNetVersion)-windows$(AppWindowsVersion)'">
+        <SupportedOSPlatformVersion>$(AppWindowsVersion)</SupportedOSPlatformVersion>
+        <TargetPlatformMinVersion>$(AppWindowsVersion)</TargetPlatformMinVersion>
+        <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+        <WindowsPackageType>None</WindowsPackageType>
+        <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
+    </PropertyGroup>
+
+    <PropertyGroup>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <MauiIcon Include="Resources\AppIcon\icon.png" Color="#000000" />
+        <MauiSplashScreen Include="Resources\Splash\splash.png" Color="#000000" />
+        <MauiImage Include="Resources\Images\*" />
+        <MauiFont Include="Resources\Fonts\*" />
+        <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+        <ProjectReference Include="..\AiTools.Core\AiTools.Core.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="CommunityToolkit.Maui" Version="18.0.0" />
+        <PackageReference Include="Concentus" Version="2.2.3" />
+        <PackageReference Include="Concentus.Oggfile" Version="1.0.7" />
+        <PackageReference Include="Google.Apis.YouTube.v3" Version="1.79.0.4355" />
+        <PackageReference Include="Google.Cloud.TextToSpeech.V1" Version="3.18.0" />
+        <PackageReference Include="HtmlAgilityPack" Version="1.13.2" />
+        <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />
+        <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="11.0.20" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
+        <PackageReference Include="MudBlazor" Version="9.17.0" />
+        <PackageReference Include="MudBlazor.Markdown" Version="9.15.0" />
+        <PackageReference Include="MudX.MudBlazor.Extension" Version="9.16.0" />
+        <PackageReference Include="Serilog.Extensions.Logging" Version="11.0.1" />
+        <PackageReference Include="Serilog.Sinks.Debug" Version="3.0.1" />
+        <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
+        <PackageReference Include="System.Diagnostics.EventLog" Version="11.0.1" />
+        <PackageReference Include="TagLibSharp" Version="2.3.0" />
+        <PackageReference Include="YoutubeExplode" Version="6.6.4" />
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(TargetFramework)' == 'net$(AppNetVersion)-android'">
+        <PackageReference Include="Xamarin.AndroidX.Collection.Ktx" Version="1.7.0" />
+        <PackageReference Include="Xamarin.AndroidX.Lifecycle.Common" Version="2.11.1" />
+        <PackageReference Include="Xamarin.AndroidX.Lifecycle.LiveData" Version="2.11.1" />
+        <PackageReference Include="Xamarin.AndroidX.Lifecycle.LiveData.Core" Version="2.11.1" />
+        <PackageReference Include="Xamarin.AndroidX.Lifecycle.LiveData.Core.Ktx" Version="2.11.1" />
+        <PackageReference Include="Xamarin.AndroidX.Lifecycle.LiveData.Ktx" Version="2.11.1" />
+        <PackageReference Include="Xamarin.AndroidX.Lifecycle.Process" Version="2.11.1" />
+        <PackageReference Include="Xamarin.AndroidX.Lifecycle.Runtime" Version="2.11.1" />
+        <PackageReference Include="Xamarin.AndroidX.Lifecycle.Runtime.Android" Version="2.11.1" />
+        <PackageReference Include="Xamarin.AndroidX.Lifecycle.Runtime.Ktx" Version="2.11.1" />
+        <PackageReference Include="Xamarin.AndroidX.Lifecycle.Runtime.Ktx.Android" Version="2.11.1" />
+        <PackageReference Include="Xamarin.AndroidX.Lifecycle.Service" Version="2.11.1" />
+        <PackageReference Include="Xamarin.AndroidX.Lifecycle.ViewModel.Ktx" Version="2.11.1" />
+        <PackageReference Include="Xamarin.AndroidX.Lifecycle.ViewModelSavedState" Version="2.11.1" />
+        <PackageReference Include="Xamarin.AndroidX.Lifecycle.ViewModelSavedState.Android" Version="2.11.1" />
+        <PackageReference Include="Xamarin.AndroidX.Media3.ExoPlayer" Version="1.11.1" />
+        <PackageReference Include="Xamarin.AndroidX.Media3.Session" Version="1.11.1" />
+        <PackageReference Include="Xamarin.AndroidX.SavedState.SavedState.Ktx" Version="1.5.0.1" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Resources\Raw\" />
+    </ItemGroup>
+</Project>

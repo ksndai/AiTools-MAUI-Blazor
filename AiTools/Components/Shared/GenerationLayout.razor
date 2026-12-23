@@ -1,0 +1,32 @@
+﻿@inherits AppComponentBase
+
+<MudStack Spacing="2">
+
+    @* URL入力フィールド *@
+    <AppTextField Value="@State.Url"
+                  ValueChanged="HandleUrlChanged"
+                  Label="@UrlInputLabel"
+                  Placeholder="@UrlInputPlaceholder"
+                  Class="flex-grow-1"
+                  AdornmentIcon="@Icons.Material.Filled.ContentPaste"
+                  OnAdornmentClick="PasteFromClipboard"
+                  Disabled="@(State.HasResult() || IsProcessing)" />
+
+    @* 設定およびアクションボタンのグループ *@
+    <MudStack Spacing="1">
+
+        @* AI設定およびカスタムアクション *@
+        <AiSettingsSelector State="State"
+                            StateChanged="OnAiSettingsChanged" />
+
+        @CustomActions
+
+        @* ツールバー *@
+        <GenerationToolbar State="@State"
+                           OnCreateNewPage="@OnCreateNewPage"
+                           OnDelete="@OnDelete"
+                           ActionButtons="@ActionButtons" />
+    </MudStack>
+
+    @ChildContent
+</MudStack>

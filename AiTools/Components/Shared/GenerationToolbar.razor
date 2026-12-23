@@ -1,0 +1,28 @@
+﻿@inherits AppComponentBase
+
+<MudStack Row="true"
+          Spacing="2"
+          Wrap="Wrap.Wrap"
+          AlignItems="AlignItems.Center"
+          Justify="Justify.FlexEnd">
+    @ActionButtons
+
+    <AppIconButton Icon="@(IsFetchingContent ? Icons.Material.Filled.Cancel : Icons.Material.Filled.Download)"
+                   Color="@(IsFetchingContent ? Color.Warning : Color.Primary)"
+                   OnClick="@HandleContentButtonClickAsync"
+                   Disabled="@(!IsFetchingContent && IsProcessing)" />
+
+    <AppIconButton Icon="@Icons.Material.Filled.Add"
+                   OnClick="@OnCreateNewPage" />
+
+    <DeleteHistoryIconButton HistoryId="@State.HistoryId"
+                             Title="@State.Title"
+                             Disabled="@(!HasResult || IsProcessing)"
+                             OnDeleted="OnDelete" />
+
+    <ExternalAiIconButton HistoryId="@State.HistoryId"
+                          HasResult="@HasResult"
+                          Disabled="@(!State.HasContentFetched && !HasResult)" />
+
+    <OpenPromptGenerationDialogButton HistoryId="@State.HistoryId" IsIcon="true" />
+</MudStack>

@@ -1,0 +1,122 @@
+﻿@inherits AppComponentBase
+
+@* ダイアログ基盤の定義 *@<AppDialogBase @ref="_base"
+                           ShowSubmitButton="false">
+
+<ChildContent>
+    <MudStack Spacing="1" Class="h-100">
+        @* 検索およびフィルタリング設定セクション *@
+        <AppPaper Class="p-2 rounded">
+            <MudStack Spacing="1">
+                @* 検索バーと操作ボタン *@
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                    <AppTextField Value="@_filters.SearchText"
+                                  ValueChanged="OnSearchTextChanged"
+                                  Placeholder="モデル名で検索..."
+                                  Clearable="true"
+                                  Disabled="@_isLoading"
+                                  Class="flex-grow-1" />
+
+                    <AppButton Text="リストコピー"
+                               Icon="@Icons.Material.Filled.ContentCopy"
+                               OnClick="CopyModelListToClipboard"
+                               Disabled="@(_filteredModels is null || !_filteredModels.Any())"
+                               Style="min-width: fit-content;" />
+                </MudStack>
+
+                @* フィルタースイッチと補足 *@
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                    <AppSwitch Value="@_filters.IsFreeOnly"
+                               ValueChanged="OnIsFreeOnlyChanged"
+                               Label="無料モデルのみ" />
+
+                    <AppButton Text="リスト更新"
+                               Icon="@Icons.Material.Filled.Refresh"
+                               OnClick="ReloadFromApiAsync"
+                               Disabled="@_isLoading" />
+                </MudStack>
+            </MudStack>
+        </AppPaper>
+
+        @* モデルデータ一覧の表示グリッド *@
+        <AppTable Items="@_filteredModels"
+                  T="OpenRouterModelDto"
+                  OnRowClick="OnRowClick"
+                  Loading="@_isLoading"
+                  PageSizeOptions="@([50, 100, 200, int.MaxValue])">
+
+            <HeaderContent>
+                <MudTh Style="text-align: left;">
+                    <MudStack Spacing="0">
+                        <MudStack Spacing="0" Row="true">
+                            <MudTableSortLabel SortBy="new Func<OpenRouterModelDto, object>(x => x.Name)">
+                                モデル名
+                            </MudTableSortLabel>
+                        </MudStack>
+                        <MudStack Spacing="0" Row="true">
+                            <MudTableSortLabel SortBy="new Func<OpenRouterModelDto, object>(x => x.ContextLength ?? 0)">
+                                コンテキスト
+                            </MudTableSortLabel>
+                        </MudStack>
+                    </MudStack>
+                </MudTh>
+
+                <MudTh Style="text-align: left; width: 120px;">
+                    <MudStack Spacing="0">
+                        <MudStack Spacing="0" Row="true">
+                            <MudTableSortLabel SortBy="new Func<OpenRouterModelDto, object>(x => x.PromptPricePer1M)">
+                                入力 ($/1M)
+                            </MudTableSortLabel>
+                        </MudStack>
+                        <MudStack Spacing="0" Row="true">
+                            <MudTableSortLabel SortBy="new Func<OpenRouterModelDto, object>(x => x.CompletionPricePer1M)">
+                                出力 ($/1M)
+                            </MudTableSortLabel>
+                        </MudStack>
+                    </MudStack>
+                </MudTh>
+
+                <MudTh Style="width: 60px; text-align: center;">詳細</MudTh>
+            </HeaderContent>
+
+            <RowTemplate>
+                <MudTd DataLabel="モデル情報">
+                    <MudStack Spacing="0">
+                        @{
+                            var isSelected = IsSelectedModel(context);
+                        }
+                        <MudText Typo="Typo.body2"
+                                 Class="fw-bold at-line-clamp-2"
+                                 Color="@(isSelected ? Color.Warning : Color.Inherit)">
+                            @($"{context.Name}{(isSelected ? " (使用中)" : "")}")
+                        </MudText>
+                        <MudText Typo="Typo.body2">
+                            @FormatContext(context.ContextLength)
+                        </MudText>
+                    </MudStack>
+                </MudTd>
+
+                <MudTd DataLabel="料金情報">
+                    <MudStack Spacing="0">
+                        <MudText Typo="Typo.body2"
+                                 Color="PriceColor(context.PromptPricePer1M)">
+                            @FormatPrice(context.PromptPricePer1M)
+                        </MudText>
+                        <MudText Typo="Typo.body2"
+                                 Color="PriceColor(context.CompletionPricePer1M)">
+                            @FormatPrice(context.CompletionPricePer1M)
+                        </MudText>
+                    </MudStack>
+                </MudTd>
+
+                <MudTd Style="text-align: center;">
+                    <AppIconButton Icon="@Icons.Material.Filled.OpenInNew"
+                                   Size="Size.Small"
+                                   OnClick="() => OpenModelWebPage(context.Id)" />
+                </MudTd>
+            </RowTemplate>
+
+        </AppTable>
+    </MudStack>
+</ChildContent>
+</AppDialogBase>

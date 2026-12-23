@@ -1,0 +1,22 @@
+.ytp-root ::deep .ytp-video-container-outer {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.ytp-root ::deep .ytp-video-responsive {
+    overflow: hidden;
+    padding-bottom: 56.25%;
+    position: relative;
+    height: 0;
+    background-color: #000;
+    border-radius: 5px;
+}
+
+    .ytp-root ::deep .ytp-video-responsive iframe {
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 100%;
+        position: absolute;
+    }

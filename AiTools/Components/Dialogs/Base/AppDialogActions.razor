@@ -1,0 +1,30 @@
+﻿@inherits AppComponentBase
+
+<MudStack Row="true" Class="px-2 w-100">
+    @* コンテンツ表示エリア *@
+    @if (ChildContent is not null)
+    {
+        <MudStack Row="true" Spacing="2">
+            @ChildContent
+        </MudStack>
+
+        <MudSpacer />
+    }
+
+    @* キャンセル操作ボタン *@
+    @if (ShowCancelButton)
+    {
+        <AppDialogButton OnClick="OnCancel"
+                         Color="@CancelColor"
+                         Text="@CancelText" />
+    }
+
+    @* 実行操作ボタン *@
+    @if (ShowSubmitButton)
+    {
+        <AppDialogButton OnClick="OnSubmit"
+                         Color="@SubmitColor"
+                         Disabled="@SubmitDisabled"
+                         Text="@SubmitText" />
+    }
+</MudStack>

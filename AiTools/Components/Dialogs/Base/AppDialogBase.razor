@@ -1,0 +1,40 @@
+﻿@inherits AppComponentBase
+
+@* ダイアログコンテナの設定 *@
+<MudDialog Style="@ComputedStyle"
+           Gutters="false"
+           TitleClass="px-3 py-3"
+           ContentClass="@ComputedContentClass"
+           ActionsClass="p-2">
+
+    @* コンテンツエリアの制御 *@
+    <DialogContent>
+        @* メインコンテンツのレンダリング *@
+        @ChildContent
+    </DialogContent>
+
+    @* アクションボタンエリア *@
+    <DialogActions>
+        <AppDialogActions SubmitText="@SubmitText"
+                          SubmitColor="@SubmitColor"
+                          CancelText="@CancelText"
+                          CancelColor="@CancelColor"
+                          ShowCancelButton="@(IsCloseOnly ? true : ShowCancelButton)"
+                          ShowSubmitButton="@(IsCloseOnly ? false : ShowSubmitButton)"
+                          SubmitDisabled="@SubmitDisabled"
+                          OnSubmit="HandleSubmit"
+                          OnCancel="HandleCancel">
+            
+            @* 追加アクションの注入 *@
+            @if (CustomActions is not null)
+            {
+                @CustomActions
+            }
+        </AppDialogActions>
+    </DialogActions>
+
+</MudDialog>
+
+@* 処理中のオーバーレイ表示 *@
+<LoadingOverlay IsLoading="IsProcessing"
+                ZIndex="@LayoutConstants.DialogLoadingOverlayZIndex" />

@@ -1,0 +1,167 @@
+﻿@inherits AppComponentBase
+
+@* 音声再生設定パネル *@
+<SettingsPanel Title="音声・再生"
+               Icon="@Icons.Material.Filled.GraphicEq">
+    @* 再生プレイヤーの基本設定 *@
+    <SettingTitle Title="再生プレイヤー設定"
+                  IsTop="true" />
+
+    <MudItem xs="12" sm="6">
+        <AppSelect @bind-Value="Settings.Playback.SelectedAudioPlayer"
+                   For="@(() => Settings.Playback.SelectedAudioPlayer)">
+            @foreach (var a in SupportedAudioPlayers.All)
+            {
+                <MudSelectItem Value="@a.Type">@a.DisplayName</MudSelectItem>
+            }
+        </AppSelect>
+    </MudItem>
+
+    <MudItem xs="12" sm="6">
+        <AppNumericField @bind-Value="Settings.Playback.AutoStopMinutes"
+                         For="@(() => Settings.Playback.AutoStopMinutes)"
+                         HelperText="0 = 無効 (Android)"
+                         AdornmentText="分" />
+    </MudItem>
+
+    @if (Settings.Playback.SelectedAudioPlayer == AudioPlayerType.Internal)
+    {
+        @* タスク詳細設定 *@
+        <SettingTitle Title="連続再生・再生速度設定"
+                      DetailText="再生後、次に再生するコンテンツの順序・有効化とデフォルト再生速度を設定します。" />
+        <MudItem xs="12">
+            <MudStack Spacing="2"
+                      Class="w-100">
+                @for (int i = 0; i < Settings.ContentTasks.Count; i++)
+                {
+                    var index = i;
+                    var item = Settings.ContentTasks[index];
+                    var (displayName, icon) = TaskTypeDisplayHelper.GetDisplayInfo(item.TaskType);
+
+                    <MudStack Spacing="1">
+                        <MudStack Row="true"
+                                  AlignItems="AlignItems.Center"
+                                  Justify="Justify.SpaceBetween"
+                                  Class="w-100 px-2">
+                            <MudStack Row="true"
+                                      AlignItems="AlignItems.Center"
+                                      Spacing="2">
+                                <AppSwitch @bind-Value="item.ContinuousPlayback"
+                                           Size="Size.Small" />
+
+                                <MudIcon Icon="@icon"
+                                         Size="Size.Small"
+                                         Color="@Color.Inherit" />
+
+                                <MudText Typo="Typo.body2"
+                                         Color="@Color.Inherit">
+                                    @displayName
+                                </MudText>
+                            </MudStack>
+
+                            <MudStack Row="true" Spacing="2">
+                                <AppIconButton Icon="@Icons.Material.Filled.ArrowUpward"
+                                               Size="Size.Small"
+                                               Disabled="@(index == 0)"
+                                               OnClick="@(async () => await MoveOrderUp(index))" />
+
+                                <AppIconButton Icon="@Icons.Material.Filled.ArrowDownward"
+                                               Size="Size.Small"
+                                               Disabled="@(index == Settings.ContentTasks.Count - 1)"
+                                               OnClick="@(async () => await MoveOrderDown(index))" />
+                            </MudStack>
+                        </MudStack>
+
+
+                        <MudStack Row="true"
+                                  AlignItems="AlignItems.Center"
+                                  Spacing="2"
+                                  Class="px-2">
+                            <MudText Typo="Typo.caption"
+                                     Style="min-width: fit-content;">
+                                速度: @item.PlaybackRate.ToString("F2") 倍
+                            </MudText>
+                            <MudSlider @bind-Value="item.PlaybackRate"
+                                       Min="AudioConstants.PlaybackLimit.MinRate"
+                                       Max="AudioConstants.PlaybackLimit.MaxRate"
+                                       Step="AudioConstants.PlaybackLimit.RateStep"
+                                       TickMarks="true"
+                                       Color="Color.Primary"
+                                       Class="flex-grow-1" />
+                        </MudStack>
+
+                        <MudDivider />
+                    </MudStack>
+                }
+
+                <MudStack Row="true"
+                          Justify="Justify.FlexEnd"
+                          Class="pt-1">
+                    <AppButton Text="初期値にリセット"
+                               Icon="@Icons.Material.Filled.RestartAlt"
+                               OnClick="ResetContentTasksAsync" />
+                </MudStack>
+            </MudStack>
+        </MudItem>
+    }
+
+    @* 音声合成プロバイダーの選択 *@
+    <SettingTitle Title="音声合成 (TTS) 設定" />
+
+    <MudItem xs="12" sm="6">
+        <AppSelect @bind-Value="Settings.Tts.SelectedMainProvider"
+                   For="@(() => Settings.Tts.SelectedMainProvider)">
+            @foreach (var p in SupportedTtsProviders.All)
+            {
+                <MudSelectItem Value="@p.Type">@p.DisplayName</MudSelectItem>
+            }
+        </AppSelect>
+    </MudItem>
+
+    <MudItem xs="12" sm="6">
+        <AppSelect @bind-Value="Settings.Tts.SelectedDialogueProvider"
+                   For="@(() => Settings.Tts.SelectedDialogueProvider)">
+            @foreach (var p in SupportedTtsProviders.All)
+            {
+                <MudSelectItem Value="@p.Type">@p.DisplayName</MudSelectItem>
+            }
+        </AppSelect>
+    </MudItem>
+
+    @* プロバイダー別の詳細設定 *@
+    @if (Settings.Tts.SelectedMainProvider == TtsProviderType.Gemini || Settings.Tts.SelectedDialogueProvider == TtsProviderType.Gemini)
+    {
+        <SettingTitle Title="Gemini TTS 設定" />
+
+        <MudItem xs="12">
+            <MudStack Spacing="2">
+                @if (!string.IsNullOrEmpty(Settings.Ai.GeminiApiKey))
+                {
+                    <AppSelect @bind-Value="Settings.Tts.SelectedGeminiModel"
+                               For="@(() => Settings.Tts.SelectedGeminiModel)"
+                               ErrorText="@TtsProviderValidator.GetGeminiTtsModelError(Settings)">
+                        @foreach (var model in GeminiTtsModels)
+                        {
+                            <MudSelectItem Value="@model.Id">@model.DisplayName</MudSelectItem>
+                        }
+                    </AppSelect>
+                }
+
+                <TtsVoiceSettings Provider="@TtsProviderType.Gemini" Settings="@Settings" />
+            </MudStack>
+        </MudItem>
+    }
+    @if (Settings.Tts.SelectedMainProvider == TtsProviderType.GoogleCloud || Settings.Tts.SelectedDialogueProvider == TtsProviderType.GoogleCloud)
+    {
+        <SettingTitle Title="Google Cloud TTS 設定" />
+
+        <MudItem xs="12">
+            <ApiKeyTextField @bind-Value="Settings.Tts.GoogleCloudApiKey"
+                             For="@(() => Settings.Tts.GoogleCloudApiKey)"
+                             ErrorText="@TtsProviderValidator.GetGoogleCloudApiKeyError(Settings)"
+                             HistoryKey="@(SecretKeys.GoogleCloudApiKey)" />
+
+            <TtsVoiceSettings Provider="@TtsProviderType.GoogleCloud" Settings="@Settings" />
+        </MudItem>
+    }
+</SettingsPanel>

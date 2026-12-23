@@ -1,0 +1,27 @@
+﻿@inherits AppComponentBase
+
+<PageTitle>@Feature?.Title</PageTitle>
+
+<MudContainer MaxWidth="@MaxWidth" Gutters="false" Class="p-0 p-md-2">
+
+    <AppPaper Class="p-2 p-md-3">
+        @* ヘッダーエリア *@
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+            <PageHeader Feature="Feature" />
+
+            @if (HeaderActions is not null)
+            {
+                <MudStack Row="true" Spacing="2" Class="mr-2">
+                    @HeaderActions
+                </MudStack>
+            }
+        </MudStack>
+
+        <MudDivider Class="mb-2" />
+
+        @* メインコンテンツ *@
+        @ChildContent
+    </AppPaper>
+</MudContainer>
+
+<LoadingOverlay IsLoading="IsProcessing" />

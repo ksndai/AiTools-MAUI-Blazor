@@ -1,0 +1,8 @@
+﻿@inherits AppComponentBase
+
+<div class="@ContainerClasses" style="@Style">
+    <div @ref="_editorContainer" class="h-100 w-100"></div>
+
+    <LoadingOverlay IsLoading="@_isLoading"
+                    Absolute="true" />
+</div>

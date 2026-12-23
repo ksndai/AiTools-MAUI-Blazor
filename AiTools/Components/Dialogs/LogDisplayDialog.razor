@@ -1,0 +1,50 @@
+﻿@inherits AppComponentBase
+
+@* ログ表示用ダイアログ基盤 *@
+<AppDialogBase IsCloseOnly="true"
+               IsProcessing="_isLoading">
+
+    @* メインコンテンツ表示エリア *@
+    <ChildContent>
+        <MudStack Spacing="1"
+                  Class="h-100 w-100">
+
+            @* 取得行数の選択エリア *@
+            <AppPaper Class="p-1">
+                <AppChipSet T="int"
+                            SelectedValue="_selectedLineCount"
+                            SelectedValueChanged="OnLineCountChanged">
+                    @foreach (var count in _lineCountOptions)
+                    {
+                        <MudChip Style="min-width: fit-content;"
+                                 T="int"
+                                 Text="@($"{count:N0} 件")"
+                                 Value="@count" />
+                    }
+                </AppChipSet>
+            </AppPaper>
+
+            @* ログ種別選択・ログ表示エリア *@
+            <div @key="_refreshKey" class="h-100 overflow-hidden">
+                <SelectableTextDisplay TKey="LogType"
+                                       SelectedKey="Type"
+                                       SelectedKeyChanged="OnLogTypeChanged"
+                                       Options="@GetContentOptions()"
+                                       DisplayOptions="@TextDisplayOptions.Log" />
+            </div>
+
+        </MudStack>
+    </ChildContent>
+
+    @* ダイアログ固有のアクションボタン *@
+    <CustomActions>
+        <AppDialogButton OnClick="CopyToClipboard"
+                         Icon="@Icons.Material.Filled.ContentCopy"
+                         Disabled="@string.IsNullOrEmpty(_rawLogText)" />
+
+        <AppDialogButton OnClick="Load"
+                         Icon="@Icons.Material.Filled.Refresh"
+                         Disabled="@(_isLoading)" />
+    </CustomActions>
+
+</AppDialogBase>

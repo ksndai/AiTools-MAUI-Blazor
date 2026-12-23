@@ -1,0 +1,34 @@
+﻿@inherits AppComponentBase
+
+@* エクスポート設定ダイアログ *@
+<AppDialogBase @ref="_base"
+               Width="400px"
+               SubmitText="実行"
+               OnSubmit="@Submit">
+
+    <ChildContent>
+        <MudStack Spacing="3">
+
+            @* 説明テキスト *@
+            <MudText Typo="Typo.body1">
+                履歴をZIPファイルとしてエクスポートします。
+            </MudText>
+
+            @* 取得件数の選択 *@
+            <AppSelect @bind-Value="_exportCount"
+                       Label="エクスポート件数">
+                <MudSelectItem Value="@(10)">最新 10 件</MudSelectItem>
+                <MudSelectItem Value="@(30)">最新 30 件</MudSelectItem>
+                <MudSelectItem Value="@(50)">最新 50 件</MudSelectItem>
+                <MudSelectItem Value="@(100)">最新 100 件</MudSelectItem>
+                <MudSelectItem Value="@(int.MaxValue)">すべて</MudSelectItem>
+            </AppSelect>
+
+            @* 音声ファイル同梱オプション *@
+            <AppSwitch @bind-Value="_includeAudio"
+                         Label="音声ファイルも含める" />
+
+        </MudStack>
+    </ChildContent>
+
+</AppDialogBase>

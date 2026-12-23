@@ -1,0 +1,17 @@
+﻿@inherits AppComponentBase
+
+<AppButton OnClick="HandleClick"
+           Size="Size.Small"
+           Color="@(IsProcessing ? Color.Warning : Color.Primary)"
+           Disabled="@(Disabled)"
+           Style="min-width: 30px; min-height: 30px; width: 30px; height: 30px;">
+    @if (IsProcessing && !Disabled)
+    {
+        <MudProgressCircular Color="Color.Inherit" Indeterminate="true" Size="Size.Small"
+                             Style="min-width: 24px; min-height: 24px; width: 24px; height: 24px;" />
+    }
+    else
+    {
+        <MudIcon Icon="@Icons.Material.Filled.Refresh" Size="Size.Small" />
+    }
+</AppButton>

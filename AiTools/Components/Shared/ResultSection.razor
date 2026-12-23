@@ -1,0 +1,86 @@
+﻿@inherits AppComponentBase
+
+<div class="rs-root">
+    <MudGrid Spacing="1"
+             Justify="Justify.FlexStart">
+        @* 解析結果セクション *@
+        <ResultItemSection State="@State"
+                           TaskType="TaskType.Summary"
+                           Content="@State.Summary" />
+
+        <ResultItemSection State="@State"
+                           TaskType="TaskType.CommentAnalysis"
+                           Content="@State.CommentAnalysis" />
+
+        <ResultItemSection State="@State"
+                           TaskType="TaskType.Podcast">
+            <ChildContent>
+                <DialogueListView Items="@State.PodcastDialogues"
+                                  Class="rs-chat-max-height" />
+            </ChildContent>
+        </ResultItemSection>
+
+        @if (!string.IsNullOrEmpty(State?.Transcript))
+        {
+            <MudItem xs="12">
+                <CollapsibleSection Title="字幕・文字起こし"
+                                    Icon="@Icons.Material.Filled.Subtitles"
+                                    Content="@State.Transcript">
+                    <HeaderActions>
+                        <CopyIconButton Text="@State.Transcript" Size="Size.Small" />
+                    </HeaderActions>
+                </CollapsibleSection>
+            </MudItem>
+        }
+
+        @if (State?.Comments?.Count > 0)
+        {
+            <MudItem xs="12">
+                <CollapsibleSection Title="@($"コメント ({State.Comments.Count})")"
+                                    Icon="@Icons.Material.Filled.Comment">
+                    <HeaderActions>
+                        <CopyIconButton Text="@PromptBuilderService.FormatCommentsForPrompt(State.Comments, applyLimits: false)"
+                                        Size="Size.Small" />
+                    </HeaderActions>
+                    <ChildContent>
+                        <CommentListView Comments="@State.Comments" />
+                    </ChildContent>
+                </CollapsibleSection>
+            </MudItem>
+        }
+
+        @if (!string.IsNullOrEmpty(State?.Content))
+        {
+            <MudItem xs="12">
+                <CollapsibleSection Title="タイトル"
+                                    Content="@($"{State?.Title}\n\n{State?.ContentPublishedAt?.ToDisplayString()}")">
+                    <HeaderActions>
+                        <CopyIconButton Text="@State?.Title" Size="Size.Small" />
+                    </HeaderActions>
+                </CollapsibleSection>
+            </MudItem>
+
+            <MudItem xs="12">
+                <CollapsibleSection Title="@ContentTitle"
+                                    Content="@State.Content">
+                    <HeaderActions>
+                        <CopyIconButton Text="@State.Content" Size="Size.Small" />
+                    </HeaderActions>
+                </CollapsibleSection>
+            </MudItem>
+        }
+
+        @* チャンネル・外部情報セクション *@
+        @if (!string.IsNullOrEmpty(State?.YouTubeChannelName))
+        {
+            <MudItem xs="12">
+                <CollapsibleSection Title="チャンネル名"
+                                    Content="@State.YouTubeChannelName">
+                    <HeaderActions>
+                        <CopyIconButton Text="@State.YouTubeChannelName" Size="Size.Small" />
+                    </HeaderActions>
+                </CollapsibleSection>
+            </MudItem>
+        }
+    </MudGrid>
+</div>

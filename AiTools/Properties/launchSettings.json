@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Windows Machine": {
+      "commandName": "Project",
+      "launchBrowser": false,
+      "applicationUrl": "https://localhost:7001;http://localhost:5000",
+      "nativeDebugging": false
+    }
+  }
+}

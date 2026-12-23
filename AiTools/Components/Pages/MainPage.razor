@@ -1,0 +1,77 @@
+@attribute [Route(AppRoutes.MainPage)]
+@inherits PageBase
+
+@* コンテンツコンテナ *@
+<MudContainer MaxWidth="MaxWidth.Large"
+              Class="p-1 px-md-3 pt-md-3">
+
+    @* 機能一覧グリッド *@
+    <MudGrid Spacing="@GridSpacing"
+             Justify="Justify.Center">
+
+        @foreach (var feature in FeatureService.DisplayedFeatures)
+        {
+            <MudItem xs="12"
+                     sm="6"
+                     md="4"
+                     lg="3">
+
+                @* モバイル向けレイアウト *@
+                <AppPaper Class="d-sm-none h-100 p-0"
+                          Hover="true">
+                    <MainPageButton Class="py-2 px-3"
+                                    Page="feature.Page">
+                        <MudStack Row="true"
+                                  AlignItems="AlignItems.Center"
+                                  Justify="Justify.FlexStart"
+                                  Spacing="3"
+                                  Class="p-0 h-100 w-100">
+                            <MudAvatar Color="feature.Color"
+                                       Size="Size.Medium"
+                                       Variant="Variant.Filled">
+                                <MudIcon Icon="@feature.Icon"
+                                         Size="Size.Medium" />
+                            </MudAvatar>
+
+                            <MudText Typo="Typo.h6"
+                                     Align="Align.Start"
+                                     Class="at-line-clamp-1 fw-bold">
+                                @feature.Title
+                            </MudText>
+                        </MudStack>
+                    </MainPageButton>
+                </AppPaper>
+
+                @* デスクトップ向けレイアウト *@
+                <AppPaper Class="d-none d-sm-flex flex-column w-100 h-100"
+                          Hover="true">
+                    <MainPageButton Class="w-100 h-100 p-3"
+                                    Page="feature.Page">
+                        <MudStack AlignItems="AlignItems.Center"
+                                  Spacing="2">
+                            <MudAvatar Color="feature.Color"
+                                       Size="Size.Large"
+                                       Variant="Variant.Filled">
+                                <MudIcon Icon="@feature.Icon"
+                                         Size="Size.Medium" />
+                            </MudAvatar>
+
+                            <MudText Typo="Typo.h6"
+                                     Align="Align.Center"
+                                     Class="at-line-clamp-1 fw-bold">
+                                @feature.Title
+                            </MudText>
+
+                            <MudText Typo="Typo.body2"
+                                     Color="Color.Inherit"
+                                     Class="at-line-clamp-1">
+                                @feature.Description
+                            </MudText>
+                        </MudStack>
+                    </MainPageButton>
+                </AppPaper>
+            </MudItem>
+        }
+
+    </MudGrid>
+</MudContainer>

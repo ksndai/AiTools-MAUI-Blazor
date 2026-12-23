@@ -1,0 +1,21 @@
+﻿@inherits AppComponentBase
+
+<AppChipSet T="AppPage?"
+            SelectedValue="@SelectedPage"
+            SelectedValueChanged="@OnSelectionChanged"
+            Class="@Class">
+
+    @* フィルター対象ページ一覧 *@
+    @foreach (var pageType in TargetPages)
+    {
+        var feature = FeatureService.GetFeatureInfo(pageType);
+        if (feature is not null)
+        {
+            <MudChip T="AppPage?"
+                     Text="@feature.Title"
+                     Value="@((AppPage?)pageType)"
+                     Icon="@feature.Icon" />
+        }
+    }
+
+</AppChipSet>

@@ -1,0 +1,67 @@
+﻿@typeparam T
+@inherits AppComponentBase
+
+<AppPaper Class="@($"p-1 {ContainerClass} overflow-hidden")"
+          Style="@Style">
+
+    @* テーブルの定義と構成 *@
+    <MudTable Items="@Items"
+              T="T"
+              MultiSelection="@MultiSelection"
+              SelectedItems="@SelectedItems"
+              SelectedItemsChanged="@SelectedItemsChanged"
+              Dense="@Dense"
+              Hover="@Hover"
+              Bordered="@Bordered"
+              Striped="@Striped"
+              FixedHeader="@FixedHeader"
+              Height="@Height"
+              OnRowClick="@OnRowClick"
+              RowClass="@RowClass"
+              CellClass="@CellClass"
+              Loading="@Loading"
+              Class="h-100 overflow-auto"
+              LoadingProgressColor="@LoadingProgressColor"
+              Breakpoint="Breakpoint.None"
+              Elevation="0">
+
+        @* ヘッダーセクション *@
+        <HeaderContent>
+            @HeaderContent
+        </HeaderContent>
+
+        @* データ行の表示テンプレート *@
+        <RowTemplate>
+            @RowTemplate(context)
+        </RowTemplate>
+
+        @* データが存在しない場合の表示 *@
+        <NoRecordsContent>
+            @if (NoRecordsContent is not null)
+            {
+                @NoRecordsContent
+            }
+            else
+            {
+                <NoResultText />
+            }
+        </NoRecordsContent>
+
+        @* ページネーションエリア *@
+        <PagerContent>
+            @if (PagerContent is not null)
+            {
+                @PagerContent
+            }
+            else if (ShowPager)
+            {
+                <MudTablePager RowsPerPageString="件数"
+                               AllItemsText="All"
+                               InfoFormat="@("{first_item}-{last_item} / {all_items}")"
+                               PageSizeOptions="@PageSizeOptions" />
+            }
+        </PagerContent>
+
+    </MudTable>
+
+</AppPaper>

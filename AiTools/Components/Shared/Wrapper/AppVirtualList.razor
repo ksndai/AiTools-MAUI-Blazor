@@ -1,0 +1,19 @@
+﻿@typeparam TItem
+@inherits AppComponentBase
+
+<MudVirtualize @ref="_virtualize"
+               ItemsProvider="ItemsProvider"
+               Enabled="true"
+               OverscanCount="@UiConstants.DefaultOverscanCount"
+               ItemSize="@ItemSize">
+    <ChildContent>
+        <div @key="context.Id"
+             class="pb-1"
+             style="height: @(ItemSize)px;">
+            @ItemTemplate(context)
+        </div>
+    </ChildContent>
+    <NoRecordsContent>
+        <NoResultText />
+    </NoRecordsContent>
+</MudVirtualize>

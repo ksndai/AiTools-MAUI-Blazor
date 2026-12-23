@@ -1,0 +1,130 @@
+﻿@inherits AppComponentBase
+@inject IOpenRouterService OpenRouterService
+
+<SettingsPanel Title="AI設定"
+               Icon="@Icons.Material.Filled.AutoAwesome">
+    @* プロバイダーの基本選択 *@
+    <SettingTitle Title="プロバイダー構成"
+                  IsTop="true" />
+
+    <MudItem xs="12" sm="6">
+        <AppSelect T="AiProviderType"
+                   Value="Settings.Ai.SelectedProvider"
+                   ValueChanged="OnProviderChanged"
+                   For="@(() => Settings.Ai.SelectedProvider)"
+                   HelperText="生成に使用するモデルの提供元を選択します。">
+            @foreach (var p in SupportedProviders.All)
+            {
+                <MudSelectItem Value="@p.Type">@p.DisplayName</MudSelectItem>
+            }
+        </AppSelect>
+    </MudItem>
+
+    <MudItem xs="12" sm="6">
+        <AppSelect T="AiThinkingLevel"
+                   @bind-Value="Settings.Ai.ThinkingLevel"
+                   For="@(() => Settings.Ai.ThinkingLevel)"
+                   HelperText="推論モデルの思考深度を設定します。">
+            @foreach (var level in SupportedThinkingLevels.All)
+            {
+                <MudSelectItem Value="@level.Type">@level.DisplayName</MudSelectItem>
+            }
+        </AppSelect>
+    </MudItem>
+
+    @* --- Gemini 接続設定 --- *@
+    <SettingTitle Title="Gemini 設定"
+                  DetailText="「テキスト生成」「音声文字起こし」「Gemini TTS」に使用します。" />
+
+    <MudItem xs="12">
+        <ApiKeyTextField @bind-Value="Settings.Ai.GeminiApiKey"
+                         For="@(() => Settings.Ai.GeminiApiKey)"
+                         ErrorText="@AiProviderValidator.GetGeminiApiKeyError(Settings)"
+                         HistoryKey="@(SecretKeys.GeminiApiKey)" />
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudStack Spacing="2">
+            @if (!string.IsNullOrEmpty(Settings.Ai.GeminiApiKey))
+            {
+                @if (_isLoadingTextModels)
+                {
+                    <WavyLoading ProcessingMessage="モデルリストを読み込み中..."
+                                 Class="m-1"
+                                 FullWidth="true" />
+                }
+                else if (!GeminiTextModels.Any() || !GeminiSttModels.Any())
+                {
+                    <MudText Typo="Typo.body2"
+                             Color="Color.Warning">
+                        モデルリストがありません。更新してください。
+                    </MudText>
+                }
+                else
+                {
+                    <AppSelect @bind-Value="Settings.Ai.SelectedGeminiModel"
+                               For="@(() => Settings.Ai.SelectedGeminiModel)"
+                               ErrorText="@AiProviderValidator.GetGeminiModelError(Settings)"
+                               HelperText="使用するテキスト生成モデルを選択します。">
+                        @foreach (var model in GeminiTextModels)
+                        {
+                            <MudSelectItem Value="@model.Type">@model.DisplayName</MudSelectItem>
+                        }
+                    </AppSelect>
+
+                    <AppSelect @bind-Value="Settings.Ai.SelectedGeminiSttModel"
+                               For="@(() => Settings.Ai.SelectedGeminiSttModel)"
+                               ErrorText="@AiProviderValidator.GetGeminiSttModelError(Settings)"
+                               HelperText="使用する音声文字起こしモデルを選択します。">
+                        @foreach (var model in GeminiSttModels)
+                        {
+                            <MudSelectItem Value="@model.Type">@model.DisplayName</MudSelectItem>
+                        }
+                    </AppSelect>
+
+                    <AppSelect T="GeminiTranscriptionMode"
+                               @bind-Value="Settings.Ai.GeminiTranscriptionMode"
+                               For="@(() => Settings.Ai.GeminiTranscriptionMode)"
+                               HelperText="音声文字起こしの出力モードを選択します。">
+                        @foreach (var mode in SupportedGeminiTranscriptionModes.All)
+                        {
+                            <MudSelectItem Value="@mode.Type">@mode.DisplayName</MudSelectItem>
+                        }
+                    </AppSelect>
+                }
+            }
+
+            <ActionOrCancelButton IsProcessing="@_isLoadingTextModels"
+                                  Text="モデルリストを更新"
+                                  OnClick="@GetGeminiModelsAsync"
+                                  OnCancel="@CancelGetModels"
+                                  Disabled="@(string.IsNullOrEmpty(Settings.Ai.GeminiApiKey))"
+                                  FullWidth="true"
+                                  Icon="@Icons.Material.Filled.Update" />
+        </MudStack>
+    </MudItem>
+
+
+    @* --- OpenRouter 接続設定 --- *@
+    <SettingTitle Title="OpenRouter 設定" />
+
+    <MudItem xs="12">
+        <ApiKeyTextField @bind-Value="Settings.Ai.OpenRouterApiKey"
+                         For="@(() => Settings.Ai.OpenRouterApiKey)"
+                         ErrorText="@AiProviderValidator.GetOpenRouterApiKeyError(Settings)"
+                         HistoryKey="@(SecretKeys.OpenRouterApiKey)" />
+
+        @if (!string.IsNullOrEmpty(Settings.Ai.OpenRouterApiKey))
+        {
+            <MudStack Spacing="2">
+                <OpenRouterModelSelectButton @bind-SelectedModel="Settings.Ai.SelectedOpenRouterModel" />
+
+                <AppButton Text="アカウント状況・残高を確認"
+                           FullWidth="true"
+                           OnClick="CheckOpenRouterInfo"
+                           Disabled="@string.IsNullOrEmpty(Settings.Ai.OpenRouterApiKey)"
+                           Icon="@Icons.Material.Filled.Info" />
+            </MudStack>
+        }
+    </MudItem>
+</SettingsPanel>

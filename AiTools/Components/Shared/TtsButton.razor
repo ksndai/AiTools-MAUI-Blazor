@@ -1,0 +1,19 @@
+﻿@inherits AppComponentBase
+
+<AppButton OnClick="HandlePlayButtonClick"
+           FullWidth="@FullWidth"
+           Size="@Size"
+           Style="@Style"
+           Class="@Class"
+           Disabled="@(Disabled || (!IsGenerating && Args is not null && WorkflowManagerService.HasActiveWorkflow(Args.Id)) || string.IsNullOrWhiteSpace(Args?.TextItems?.FirstOrDefault()?.ContentText))"
+           Color="@GetButtonColor()">
+
+    @if (IsGenerating)
+    {
+        <MudProgressCircular Color="Color.Inherit" Indeterminate="true" Size="Size.Small" />
+    }
+    else
+    {
+        <MudIcon Icon="@Icons.Material.Filled.GraphicEq" />
+    }
+</AppButton>

@@ -1,0 +1,19 @@
+﻿@inherits AppComponentBase
+
+@if (Provider == AiProviderType.OpenRouter)
+{
+    @* OpenRouter用: モデル選択ボタン *@
+    <OpenRouterModelSelectButton SelectedModel="@SelectedModel"
+                                 SelectedModelChanged="OnModelChanged"
+                                 Disabled="@Disabled" />
+}
+else if (Provider == AiProviderType.Gemini)
+{
+    @* Gemini: ドロップダウンリスト *@
+    <SettingsSelect @key="Provider" TValue="string"
+                    Label="@Label"
+                    Value="@SelectedModel"
+                    ValueChanged="OnModelChanged"
+                    Items="@GeminiTextModels"
+                    Disabled="@Disabled" />
+}

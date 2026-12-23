@@ -1,0 +1,18 @@
+﻿@inherits AppComponentBase
+
+<div style="position: relative;" class="overflow-hidden h-100">
+    @if (DisplayOptions.ShowCopyButton)
+    {
+        @* コピー操作ボタン *@
+        <CopyIconButton Text="@Value"
+                        Style="position: absolute; top: 20px; right: 20px; opacity: 0.6; z-index: 1;"
+                        Size="Size.Small" />
+    }
+
+    @* ハイライト表示エリア *@
+    <AppPaper Class="p-1 overflow-auto h-100">
+        <CodeHighlightView Content="@Value"
+                           Language="@Language"
+                           DisplayOptions="@DisplayOptions" />
+    </AppPaper>
+</div>

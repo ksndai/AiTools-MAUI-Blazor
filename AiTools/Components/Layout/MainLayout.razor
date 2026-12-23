@@ -1,0 +1,102 @@
+﻿@inherits AppLayoutComponentBase
+
+<div class="ml-root">
+    <MudThemeProvider Theme="_currentTheme"
+                      IsDarkMode="true" />
+
+    @* 基盤となるプロバイダー設定 *@
+    <MudDialogProvider />
+    <MudSnackbarProvider />
+    <MudPopoverProvider />
+
+    @* メインレイアウト構造 *@
+    <MudLayout>
+        @* アプリケーションバー（ヘッダー） *@
+        <MudAppBar Elevation="4"
+                   Dense="true"
+                   Color="Color.Dark"
+                   ToolBarClass="p-0"
+                   Class="at-floating-shadow"
+                   Style="@($"height: var(--at-appbar-height);")">
+            <MudStack Row="true"
+                      Justify="Justify.SpaceBetween"
+                      AlignItems="AlignItems.Center"
+                      Class="w-100 px-2"
+                      Wrap="Wrap.NoWrap"
+                      Spacing="0">
+                <AppNavBarButton Icon="@Icons.Material.Filled.ViewList"
+                                 OnClick="@(() => Logic.OpenLogDialogAsync())" />
+
+                <AppNavBarButton Icon="@Icons.Material.Filled.MusicNote"
+                                 OnClick="@(FabManagerService.ChangePlayerVisibleAsync)"
+                                 Disabled="@(!IsInternalPlayer)" />
+
+                <AppNavBarButton Icon="@Icons.Material.Filled.Home"
+                                 OnClick="GoBackToHome" />
+
+                <AppNavBarButton Icon="@(FabManagerService.IsWorkflowMessageMinimized ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
+                                 OnClick="@(FabManagerService.ChangeWorkflowMessageMinimizedAsync)" />
+
+                <AppNavBarButton Icon="@_settingInfo!.Icon"
+                                 OnClick="GoBackToSettings" />
+            </MudStack>
+        </MudAppBar>
+
+        @* メインコンテンツ表示エリア *@
+        <MudMainContent>
+            <MudContainer MaxWidth="MaxWidth.False"
+                          Class="p-1 p-md-3"
+                          Gutters="false">
+                <ErrorBoundary @ref="_errorBoundary">
+                    <ChildContent>
+                        @if (AppInitializationService.IsInitializing)
+                        {
+                            @* 初期化中のローディング表示 *@
+                            <MudStack AlignItems="AlignItems.Center"
+                                      Justify="Justify.Center"
+                                      Class="ml-loading-container">
+                                <WavyLoading ProcessingMessage="起動中..."
+                                             White="true" />
+                            </MudStack>
+                        }
+                        else if (AppInitializationService.IsInitialized || IsOnSettingsPage())
+                        {
+                            @* 本コンテンツのレンダリング *@
+                            @Body
+                        }
+                        else
+                        {
+                            @* 未初期化時のエラー表示 *@
+                            <ErrorSection Title="アプリケーション起動時に問題が発生しました。"
+                                          Exception="AppInitializationService.InitializationException" />
+                        }
+                    </ChildContent>
+                    <ErrorContent Context="ex">
+                        @* 例外発生時のフォールバックコンテンツ *@
+                        <ErrorSection Exception="ex"
+                                      ErrorBoundary="_errorBoundary" />
+                    </ErrorContent>
+                </ErrorBoundary>
+
+                @* フッター用スペーサー *@
+                <div style="@($"height: {BottomContentSpacerHeight}px")" />
+            </MudContainer>
+        </MudMainContent>
+    </MudLayout>
+
+    @* フローティングUIコンポーネント群 *@
+    <FloatingActionButtonManager />
+    <FloatingAudioPlayer />
+    <FloatingWorkflowMessageView />
+    <WorkflowResultSnackbarManager />
+
+    @* グローバル設定 *@
+    <style>
+            :root {
+                scroll-behavior: auto !important;
+                --at-appbar-height: @($"{LayoutConstants.AppBarHeight}px");
+                --at-sticky-header-zindex: @($"{LayoutConstants.StickyHeaderZIndex}");
+            }
+    </style>
+
+</div>

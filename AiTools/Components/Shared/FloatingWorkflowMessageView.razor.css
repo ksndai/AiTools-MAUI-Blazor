@@ -1,0 +1,17 @@
+.fwm-root ::deep .fwm-opened {
+    position: fixed;
+    top: calc(var(--at-appbar-height));
+    right: 0px;
+    z-index: var(--at-fwm-zindex);
+    max-width: 100vw;
+    max-height: calc(100vh - var(--at-appbar-height));
+    overflow-y: auto;
+    padding: 10px;
+}
+
+.fwm-root ::deep .fwm-minimized {
+    position: fixed;
+    top: calc(var(--at-appbar-height) + 1px);
+    width: 100vw;
+    z-index: var(--at-fwm-zindex);
+}

@@ -1,0 +1,35 @@
+﻿@inherits AppComponentBase
+
+@* ダイアログコンテナの設定 *@
+<AppDialogBase IsCloseOnly="true">
+
+    <ChildContent>
+        <MudStack Spacing="1" Class="h-100 overflow-hidden">
+
+            @* タスク設定選択 *@
+            <AppPaper Class="p-1">
+                <AppChipSet T="TaskType"
+                            SelectedValue="_selectedTaskType"
+                            SelectedValueChanged="OnTaskTypeSelected">
+                    @foreach (var task in _availableTaskTypes)
+                    {
+                        var displayInfo = TaskTypeDisplayHelper.GetDisplayInfo(task);
+
+                        <MudChip Style="min-width: fit-content;"
+                                 T="TaskType"
+                                 Text="@displayInfo.DisplayName"
+                                 Icon="@displayInfo.Icon"
+                                 Value="@task"
+                                 Size="Size.Small" />
+                    }
+                </AppChipSet>
+            </AppPaper>
+
+            @* 表示プロンプト選択・表示 *@
+            <SelectableTextDisplay TKey="PromptTargetType"
+                                   SelectedKey="_selectedPromptTarget"
+                                   SelectedKeyChanged="OnPromptTargetChanged"
+                                   Options="@GetPromptOptions()" />
+        </MudStack>
+    </ChildContent>
+</AppDialogBase>

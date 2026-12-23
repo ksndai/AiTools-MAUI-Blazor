@@ -1,0 +1,166 @@
+﻿@attribute [Route(AppRoutes.AudioCachePage)]
+@inherits ResultListPageBase<DisplayAudioInfo>
+
+<AppPageBase Feature="Feature">
+    <HeaderActions>
+        @* 絞り込み表示中 *@
+        @if (Id.HasValue || SelectedPageFilter.HasValue)
+        {
+            <AppButton Text="絞り込み解除"
+                       Size="Size.Small"
+                       Color="Color.Primary"
+                       Icon="@Icons.Material.Filled.Close"
+                       OnClick="ClearFilter" />
+        }
+
+        <AppPageButton Icon="@Icons.Material.Filled.CleaningServices"
+                       Color="Color.Error"
+                       Disabled="@Logic.HasAnyActiveWorkflows"
+                       OnClick="ClearAllTempWav" />
+
+        <AppPageButton Icon="@Icons.Material.Filled.DeleteSweep"
+                       Color="Color.Error"
+                       Disabled="@Logic.HasAnyActiveWorkflows"
+                       OnClick="DeleteAllAudio" />
+    </HeaderActions>
+    <ChildContent>
+        <div class="p-md-2">
+            @* 共通ページ種別フィルター *@
+            <PageFilterChipSet SelectedPage="SelectedPageFilter"
+                               SelectedPageChanged="OnFilterChangedAsync"
+                               Class="mb-2" />
+
+            @* オーディオファイルの一覧表示と仮想化制御 *@
+            <AppVirtualList @ref="_virtualizeComponent"
+                            TItem="DisplayAudioInfo"
+                            ItemsProvider="LoadItemsProvider"
+                            ItemSize="181.02f">
+                <ItemTemplate>
+                    @{
+                        var displayName = AudioPathHelper.GetDisplayName(context.TaskType, context.Title);
+                    }
+                    <AppPaper Class="px-3 py-2 h-100">
+                        <MudStack AlignItems="AlignItems.Start"
+                                  Justify="Justify.Center"
+                                  Spacing="1"
+                                  Class="w-100 h-100">
+
+                            @* タイトルとアイコン表示 *@
+                            <MudStack Row="true"
+                                      AlignItems="AlignItems.Center"
+                                      Style="width: 100%;"
+                                      Spacing="2">
+                                <MudIcon Icon="@Icons.Material.Filled.AudioFile"
+                                         Color="@(context.IsEnabled ? Color.Warning : Color.Inherit)"
+                                         @onclick="() => ToggleAudioEnabled(context)"
+                                         Class="cursor-pointer" />
+
+                                <AppTitleText Text="@displayName" />
+                            </MudStack>
+
+                            @* メタデータバッジ *@
+                            <MudStack Row="true"
+                                      Spacing="0">
+                                <MudChip T="string"
+                                         Icon="@Icons.Material.Filled.AccessTime"
+                                         Variant="Variant.Outlined"
+                                         Size="Size.Small"
+                                         Label="true"
+                                         Color="Color.Inherit">
+                                    <MudText Typo="Typo.caption"
+                                             Class="at-line-clamp-1">
+                                        @context.AudioInfo.Duration.ToString(@"mm\:ss")
+                                    </MudText>
+                                </MudChip>
+                                @if (context.AudioInfo.FileSize is not null)
+                                {
+                                    <MudChip T="string"
+                                             Icon="@Icons.Material.Filled.SdStorage"
+                                             Size="Size.Small"
+                                             Variant="Variant.Outlined"
+                                             Label="true"
+                                             Color="Color.Inherit"
+                                             Style="max-width: fit-content;">
+                                        <MudText Typo="Typo.caption"
+                                                 Class="at-line-clamp-1">
+                                            OPUS: @FileHelper.FormatFileSize(context.AudioInfo.FileSize)
+                                        </MudText>
+                                    </MudChip>
+                                }
+
+                                @if (context.WavSize is not null)
+                                {
+                                    <MudChip T="string"
+                                             Icon="@Icons.Material.Filled.AudioFile"
+                                             Size="Size.Small"
+                                             Variant="Variant.Outlined"
+                                             Label="true"
+                                             Color="Color.Inherit"
+                                             Style="max-width: fit-content;">
+                                        <MudText Typo="Typo.caption"
+                                                 Class="at-line-clamp-1">
+                                            WAV: @FileHelper.FormatFileSize(context.WavSize)
+                                        </MudText>
+                                    </MudChip>
+                                }
+                            </MudStack>
+
+                            @* ファイル詳細情報 *@
+                            <MudText Typo="Typo.body2"
+                                     Class=" at-line-clamp-1">
+                                @($"保存日時: {context.AudioInfo.CreatedAt.ToDisplayString()}")
+                            </MudText>
+
+                            <MudDivider DividerType="DividerType.Middle"
+                                        Class="mt-1" />
+
+                            @* アクションボタンと操作コントロール *@
+                            <MudStack Row="true"
+                                      AlignItems="AlignItems.Center"
+                                      Style="width: 100%;"
+                                      Spacing="4">
+
+                                <div class="flex-grow-1">
+                                    <MudGrid Spacing="2">
+                                        <MudItem xs="6">
+                                            <AppButton Text="開く"
+                                                       Icon="@Icons.Material.Filled.OpenInNew"
+                                                       FullWidth="true"
+                                                       OnClick="@(() => GoToAssociatedPage(context))" />
+                                        </MudItem>
+
+                                        @{
+                                            var request = new AudioPlayRequest(
+                                                context.AudioInfo.AudioId,
+                                                displayName,
+                                                context.Page,
+                                                context.HistoryId,
+                                                context.TaskType);
+                                        }
+
+                                        <MudItem xs="6">
+                                            <AudioPlayerButton Request="request"
+                                                               Class="w-100" />
+                                        </MudItem>
+                                    </MudGrid>
+                                </div>
+
+                                <MudStack Row="true"
+                                          AlignItems="AlignItems.Center"
+                                          Spacing="2">
+                                    <AppIconButton Icon="@Icons.Material.Filled.Download"
+                                                   OnClick="@(() => DownloadAudioAsync(context))" />
+
+                                    <AppIconButton Icon="@Icons.Material.Filled.Delete"
+                                                   Color="Color.Error"
+                                                   Disabled="@(Logic.HasActiveWorkflow(context.HistoryId))"
+                                                   OnClick="@(() => DeleteAudio(context.AudioInfo, displayName))" />
+                                </MudStack>
+                            </MudStack>
+                        </MudStack>
+                    </AppPaper>
+                </ItemTemplate>
+            </AppVirtualList>
+        </div>
+    </ChildContent>
+</AppPageBase>

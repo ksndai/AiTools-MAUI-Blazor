@@ -1,0 +1,117 @@
+﻿@* --- システム名前空間 --- *@
+@using System.Linq
+@using System.Net.Http
+@using System.Net.Http.Json
+@using System.Text
+@using System.Text.RegularExpressions
+@using System.Timers
+
+@* --- Microsoft & MAUI 名前空間 --- *@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@using Microsoft.JSInterop
+@using Microsoft.Maui.Controls
+@using Microsoft.Maui.Storage
+
+@* --- サードパーティライブラリ --- *@
+@using Markdig
+@using MudBlazor
+@using MudX
+@using MudBlazor.Services
+
+@* --- アプリケーション名前空間 --- *@
+@using AiTools
+@using AiTools.Components
+@using AiTools.Components.Pages
+@using AiTools.Components.Pages.Base
+@using AiTools.Components.Pages.SettingsSections
+@using AiTools.Components.Shared
+@using AiTools.Components.Shared.Wrapper
+@using AiTools.Components.Dialogs
+@using AiTools.Components.Dialogs.Base
+@using AiTools.Core.Services
+@using AiTools.Core.Services.DB
+@using AiTools.Core.Services.Workflow
+@using AiTools.Core.Share
+@using AiTools.Core.Share.Consts
+@using AiTools.Core.Share.Models
+@using AiTools.Core.Share.Utilities
+@using AiTools.Share;
+@using AiTools.Share.Models;
+@using AiTools.Share.State;
+@using AiTools.Share.State.Extensions;
+@using AiTools.Share.Utilities;
+@using AiTools.Services
+@using AiTools.Services.DB
+@using AiTools.Services.Gemini
+@using AiTools.Services.GoogleCloud
+@using AiTools.Services.News
+@using AiTools.Services.OpenRouter
+@using AiTools.Services.Workflow
+@using AiTools.Services.Workflow.Manager
+@using AiTools.Services.YouTube
+@using AiTools.Services.Settings
+@using AiTools.Services.Base
+@using AiTools.Services.Tts
+@using AiTools.Services.Prompts
+
+@* --- フレームワーク & UI インジェクション --- *@
+@inject IJSRuntime JSRuntime
+@inject NavigationManager NavigationManager
+@inject IBrowserViewportService BreakpointService
+@inject IClipboard Clipboard
+@inject ISecureStorage SecureStorage
+@inject IFileSaver FileSaver
+@inject IFilePicker FilePicker
+@inject MudBlazor.IDialogService DialogService
+@inject MudBlazor.ISnackbar Snackbar
+
+@* --- アプリケーションサービス --- *@
+@inject IAppInitializationService AppInitializationService
+@inject IDeepLinkStateService DeepLinkStateService
+@inject IUiStateService UiStateService
+@inject IFeatureService FeatureService
+@inject IDeepLinkHandler DeepLinkHandler
+@inject IAiProviderFactory AiProviderFactory
+@inject IAppDataFileSaver AppDataFileSaver
+@inject IAppNavigationService AppNavigationService
+@inject IAudioCacheService AudioCacheService
+@inject IAudioPlaybackService AudioPlaybackService
+@inject IAudioReferenceService AudioReferenceService
+@inject IFabManagerService FabManagerService
+@inject IGoogleCloudTtsVoiceService GoogleCloudTtsVoiceService
+@inject ILocalNotificationService NotificationService
+@inject ILogExportService LogExportService
+@inject IFileShareService FileShareService
+@inject IPermissionService PermissionService
+@inject IPromptBuilderService PromptBuilderService
+@inject ISettingsService SettingsService
+@inject ISettingsIntegrityService SettingsIntegrityService
+@inject ISettingsTransferService SettingsTransferService
+@inject IStorageService StorageService
+@inject IStorageUsageService StorageUsageService
+@inject IHistoryService HistoryService
+@inject IHistoryManager HistoryManager
+@inject IHistoryTransferService HistoryTransferService
+@inject ITextGenerationService TextGenerationService
+@inject ITtsGenerationService TtsGenerationService
+@inject ITtsEngineFactory TtsEngineFactory
+@inject IWorkflowFactory WorkflowFactory
+@inject IWorkflowManagerService WorkflowManagerService
+@inject IStartWorkflowService StartWorkflowService
+@inject IWorkflowStateService WorkflowStateService
+@inject IWorkflowNotifier WorkflowNotifier
+@inject IYouTubeAppService YouTubeAppService
+@inject IPlatformLogService PlatformLogService
+@inject IOpenRouterModelService OpenRouterModelService
+@inject IGeminiModelService GeminiModelService
+@inject IStateFactory StateFactory
+@inject IAudioFileManager AudioFileManager
+@inject IWavTempManager WavTempManager
+@inject IActiveAudioTracker ActiveAudioTracker
+@inject IPlaybackCleanupService PlaybackCleanupService
+@inject ILlmLogDbService LlmLogDbService
+@inject ILlmLoggingService LlmLoggingService

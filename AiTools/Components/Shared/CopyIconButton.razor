@@ -1,0 +1,8 @@
+﻿@inherits AppComponentBase
+
+<AppIconButton Icon="@Icon"
+               Color="@Color"
+               Size="@Size"
+               Style="@Style"
+               Disabled="@(Disabled || string.IsNullOrEmpty(Text))"
+               OnClick="@HandleClick" />

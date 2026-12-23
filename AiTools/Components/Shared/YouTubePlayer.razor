@@ -1,0 +1,23 @@
+﻿@inherits AppComponentBase
+
+@* YouTubeプレイヤーのルートコンテナ *@
+<div class="ytp-root">
+    @if (!string.IsNullOrEmpty(VideoId))
+    {
+        @* ビデオ表示領域のスタイル定義 *@
+        <div class="ytp-video-container-outer"
+             style="@Style">
+
+            @* レスポンシブ制御用のラッパー *@
+            <div class="ytp-video-responsive">
+                <iframe src="@($"https://www.youtube.com/embed/{VideoId}?autoplay=0&mute=0")"
+                        title="YouTube video player"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen>
+                </iframe>
+            </div>
+
+        </div>
+    }
+</div>

@@ -1,0 +1,112 @@
+﻿@attribute [Route(AppRoutes.YahooListPage)]
+@inherits FeedPageBase<NewsArticle, YahooPageState>
+@inject IYahooNewsService YahooNewsService
+
+@* ページ基本構成 *@
+<AppPageBase Feature="Feature"
+             IsProcessing="isLoading">
+    <ChildContent>
+        <MudStack Spacing="1">
+
+            @* ランキング種別選択エリア *@
+            <AppChipSet T="RankingType"
+                        SelectedValue="_selectedRankingType"
+                        SelectedValueChanged="OnRankingChangedAsync">
+                <MudChip T="RankingType"
+                         Text="コメント数"
+                         Value="RankingType.Comment"
+                         Style="width: 140px;" />
+                <MudChip T="RankingType"
+                         Text="アクセス数"
+                         Value="RankingType.Access"
+                         Style="width: 140px;" />
+            </AppChipSet>
+
+            @* カテゴリフィルタリングエリア *@
+            <AppChipSet T="CategoryInfo"
+                        SelectedValue="_selectedCategory"
+                        SelectedValueChanged="OnCategoryChangedAsync">
+                @foreach (var category in _categories)
+                {
+                    <MudChip T="CategoryInfo"
+                             Text="@category.DisplayName"
+                             Value="category" />
+                }
+            </AppChipSet>
+
+            @* AIプロバイダー・モデル選択エリア *@
+            <AiSettingsSelector State="state" />
+
+            <MudDivider />
+
+            @* コンテンツ表示制御 *@
+            @if (items is not null)
+            {
+                @if (items.Count == 0)
+                {
+                    <NoResultText />
+                }
+                else
+                {
+                    @* 記事リスト表示 *@
+                    <MudStack Spacing="1">
+                        @foreach (var article in items)
+                        {
+                            urlMap.TryGetValue(article.Url, out var status);
+                            var id = status?.HistoryId ?? Guid.Empty;
+                            var titleColor = status is null ? Color.Inherit : Color.Primary;
+
+                            <FeedItemCard @key="@article.Url"
+                                          OnItemClick="() => OnArticleClick(id, article.Url)">
+                                <MudStack AlignItems="AlignItems.Start"
+                                          Spacing="1"
+                                          Class="w-100">
+
+                                    @* 記事メタ情報ヘッダー *@
+                                    <MudStack Row="true"
+                                              AlignItems="AlignItems.Center"
+                                              Justify="Justify.SpaceBetween"
+                                              Spacing="1"
+                                              Class="w-100">
+
+                                        <MudStack Row="true"
+                                                  AlignItems="AlignItems.Center"
+                                                  Spacing="2">
+                                            <MudAvatar Color="Color.Inherit"
+                                                       Class="m-0"
+                                                       Size="Size.Small">
+                                                @article.Rank
+                                            </MudAvatar>
+                                            <MudText Class="at-line-clamp-1"
+                                                     Typo="Typo.caption">
+                                                @article.Date
+                                            </MudText>
+                                        </MudStack>
+
+                                        <MudStack Row="true"
+                                                  AlignItems="AlignItems.Center"
+                                                  Spacing="3">
+                                            <MudText Class="at-line-clamp-1"
+                                                     Typo="Typo.caption">
+                                                @article.CommentsPerHour
+                                            </MudText>
+
+                                            <FeedItemActions HistoryId="@id"
+                                                             OnGenerateTask="(taskType) => GenerateAsync(taskType, article.Url)"
+                                                             OnOpenBrowser="() => Logic.OpenAsync(article.Url)"
+                                                             HasResult="@(status?.HasResult ?? false)" />
+                                        </MudStack>
+                                    </MudStack>
+
+                                    @* 記事タイトル表示 *@
+                                    <AppTitleText Text="@article.Title"
+                                                  Color="@titleColor" />
+                                </MudStack>
+                            </FeedItemCard>
+                        }
+                    </MudStack>
+                }
+            }
+        </MudStack>
+    </ChildContent>
+</AppPageBase>

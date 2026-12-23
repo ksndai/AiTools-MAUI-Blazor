@@ -1,0 +1,21 @@
+﻿@typeparam T
+@inherits AppComponentBase
+
+<MudSelect T="T"
+           Value="@Value"
+           ValueChanged="@OnInternalValueChanged"
+           For="@For"
+           Validation="@CombinedValidation"
+           Label="@EffectiveLabel"
+           HelperText="@HelperText"
+           Disabled="@Disabled"
+           AnchorOrigin="Origin.BottomLeft"
+           TransformOrigin="Origin.TopLeft"
+           Class="@Class"
+           Style="@Style"
+           Variant="Variant.Text"
+           Margin="Margin.Dense"
+           FullWidth="true"
+           Clearable="false">
+    @ChildContent
+</MudSelect>

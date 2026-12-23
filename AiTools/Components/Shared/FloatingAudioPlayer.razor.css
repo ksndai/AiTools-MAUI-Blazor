@@ -1,0 +1,36 @@
+.fap-root ::deep .fap-fixed-bottom {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+}
+
+.fap-root ::deep .fap-clickable {
+    cursor: pointer;
+}
+
+.fap-root ::deep .fap-marquee-container {
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+    min-width: 0;
+    mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
+}
+
+.fap-root ::deep .fap-marquee-content {
+    display: inline-block;
+    white-space: nowrap;
+    animation: marquee 30s linear infinite;
+    padding-left: 100%;
+}
+
+@keyframes marquee {
+    0% {
+        transform: translate(0, 0);
+    }
+
+    100% {
+        transform: translate(-100%, 0);
+    }
+}

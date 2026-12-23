@@ -1,0 +1,10 @@
+﻿@inherits AppComponentBase
+
+<AppButton Text="データベースの再作成"
+           OnClick="RecreateDatabase"
+           FullWidth="@FullWidth"
+           Color="Color.Error"
+           Disabled="@(_isProcessing || Logic.HasAnyActiveWorkflows)"
+           Icon="@Icons.Material.Filled.DeleteForever" />
+
+<LoadingOverlay IsLoading="_isProcessing" />
