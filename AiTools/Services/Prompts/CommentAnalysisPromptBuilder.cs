@@ -63,9 +63,10 @@ internal static class CommentAnalysisPromptBuilder
             ## 前段
             - 段落1: 導入文を書く。
                 - テーマを象徴するメタファーを1つ含めること。
-            - 段落2: テーマの概要を伝える。
+                    - 以後使用する比喩は、このメタファーに関連性のあるものにすること。
+            - 段落2: ストーリーテリングの手法でテーマの概要を伝える。
                 - {PromptCommonTemplates.NetCommentsHeading}の情報は混ぜないこと。
-            - 段落3: コメント欄の意見の大まかな構図を整理する。
+            - 段落3: {PromptCommonTemplates.NetCommentsHeading}に漂う全体の空気感を描き、これから個別の声を見ていく導入とする。
             
             ## 考察セクション
             - {PromptCommonTemplates.NetCommentsHeading}の中からコメントを{PickupCommentCount}個選定すること。
@@ -77,7 +78,7 @@ internal static class CommentAnalysisPromptBuilder
             - コメントの要点を詩的に表現すること。
 
             ### コメント掲載
-            - 要約や省略はせず、文章全体の文体と統一感が出るように校正して掲載すること。
+            - 文章全体の文体に合わせるなど、統一感を出す校正を行い、掲載すること。
             - 最後にコメントIDを記載すること。
                 - 例: `(ID:1)`、`(ID:1-1)`
 
