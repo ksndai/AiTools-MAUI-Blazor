@@ -12,6 +12,8 @@ global using System.Text.RegularExpressions;
 
 global using Force.DeepCloner;
 global using Markdig;
+global using Markdig.Syntax;
+global using Markdig.Extensions.EmphasisExtras;
 global using Microsoft.Data.Sqlite;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.Extensions.DependencyInjection;

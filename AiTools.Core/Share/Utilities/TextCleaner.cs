@@ -80,11 +80,11 @@ public static partial class TextCleaner
     /// </summary>
     public static string PrepareText(string text)
     {
+        text = MarkdownHelper.RemoveOuterCodeBlock(text);
         text = RemoveTimestamps(text);
         var cleanText = RemoveCitations(text);
-        var finalText = MarkdownHelper.NormalizeAndFormat(cleanText);
 
-        return NormalizeTextWidth(finalText).Trim();
+        return NormalizeTextWidth(cleanText).Trim();
     }
 
     /// <summary>

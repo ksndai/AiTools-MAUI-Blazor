@@ -2,6 +2,7 @@ global using System.Net;
 global using System.Net.Http.Headers;
 global using System.Text;
 
+global using Markdig;
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Logging.Abstractions;
 global using Polly;

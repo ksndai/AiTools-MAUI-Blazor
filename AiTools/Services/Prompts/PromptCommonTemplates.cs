@@ -67,7 +67,7 @@ internal static class PromptCommonTemplates
     internal static string MarkdownPrompt => $"""
         # 出力形式
         - マークダウン形式で「{OutputFormat}」通りの文字列のみ出力すること。
-        - 出力全体をコードブロックで囲まないこと。
+        - 出力全体を`markdown`指定のコードブロックで囲んで出力すること。
         - 「{OutputFormat}」内の二重山括弧`<< >>`によるプレースホルダは、適切に置き換えて出力すること。
         """;
 

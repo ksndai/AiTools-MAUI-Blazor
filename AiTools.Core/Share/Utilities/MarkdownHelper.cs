@@ -3,53 +3,37 @@ namespace AiTools.Core.Share.Utilities;
 /// <summary>
 /// Markdown形式のテキスト整形および変換処理の提供
 /// </summary>
-public static partial class MarkdownHelper
+public static class MarkdownHelper
 {
     /// <summary>
     /// Markdown解析用のパイプライン設定
     /// </summary>
     public static readonly MarkdownPipeline MarkdownPipeline = new MarkdownPipelineBuilder()
-        .UseAdvancedExtensions()
+        .UsePipeTables()
+        .UseAutoLinks()
+        .UseEmphasisExtras(EmphasisExtraOptions.Strikethrough)
+        .UseCjkFriendlyEmphasis()
         .UseSoftlineBreakAsHardlineBreak()
+        .DisableHtml()
         .Build();
 
     /// <summary>
-    /// Markdownテキストに対する標準的な整形処理の一括実行
+    /// テキスト全体が単一のコードブロックで囲まれている場合に外側のフェンスを除去
     /// </summary>
-    public static string NormalizeAndFormat(string markdownText)
+    public static string RemoveOuterCodeBlock(string markdownText)
     {
-        return NormalizeBoldSpacing(markdownText);
-    }
-
-    /// <summary>
-    /// 太字構文の周辺における空白の制御とレンダリング不備の補正
-    /// </summary>
-    public static string NormalizeBoldSpacing(string markdownText)
-    {
-        if (string.IsNullOrEmpty(markdownText))
+        if (string.IsNullOrWhiteSpace(markdownText))
         {
             return markdownText;
         }
 
-        string spacedText = BoldTextRegex().Replace(markdownText, match =>
+        var document = Markdown.Parse(markdownText.Trim());
+        if (document is [FencedCodeBlock { ClosingFencedCharCount: > 0 } fencedCodeBlock])
         {
-            bool isStartOfLine = match.Index == 0 ||
-                                 markdownText[match.Index - 1] == '\n' ||
-                                 markdownText[match.Index - 1] == '\r';
+            return fencedCodeBlock.Lines.ToString();
+        }
 
-            string content = match.Groups[1].Value;
-
-            if (isStartOfLine)
-            {
-                return $"**{content}** ";
-            }
-            else
-            {
-                return $" **{content}** ";
-            }
-        });
-
-        return MultipleSpacesRegex().Replace(spacedText, " ");
+        return markdownText;
     }
 
     /// <summary>
@@ -64,16 +48,4 @@ public static partial class MarkdownHelper
 
         return Markdown.ToPlainText(markdownText, MarkdownPipeline);
     }
-
-    /// <summary>
-    /// 太字構文検知用の正規表現
-    /// </summary>
-    [GeneratedRegex(@"\*\*((?:(?!\*\*).)+?)\*\*")]
-    private static partial Regex BoldTextRegex();
-
-    /// <summary>
-    /// 連続する空白文字検知用の正規表現
-    /// </summary>
-    [GeneratedRegex(@"(?<=\S)[ ]{2,}")]
-    private static partial Regex MultipleSpacesRegex();
 }
