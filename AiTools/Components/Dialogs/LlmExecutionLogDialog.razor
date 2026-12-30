@@ -1,0 +1,122 @@
+@implements IDisposable
+@inject SharedComponentLogic Logic
+@inject IStateFactory StateFactory
+@inject ILlmLogService LlmLogService
+
+<AppDialogBase @ref="_base"
+               IsCloseOnly="true"
+               IsProcessing="_isLoading">
+
+    <ChildContent>
+        <MudStack Spacing="1" Class="h-100">
+
+            @* タスク設定選択 *@
+            <AppChipSet T="TaskType"
+                        SelectedValue="_selectedTaskType"
+                        SelectedValueChanged="OnTaskTypeSelected">
+                @foreach (var task in _availableTaskTypes)
+                {
+                    var displayInfo = TaskTypeDisplayHelper.GetDisplayInfo(task);
+                    var count = _taskLogCounts.GetValueOrDefault(task, 0);
+
+                    <MudChip Style="min-width: fit-content;"
+                             T="TaskType"
+                             Text="@($"{displayInfo.DisplayName} ({count})")"
+                             Icon="@displayInfo.Icon"
+                             Value="@task"
+                             Color="@Color.Primary"
+                             Variant="@Variant.Text"
+                             Size="Size.Small" />
+                }
+            </AppChipSet>
+
+            @if (_logs is null || _logs.Count == 0)
+            {
+                <NoResultText />
+            }
+            else
+            {
+                @* セレクター *@
+                <AppSelect T="Guid"
+                           Value="@(_selectedLog?.Id ?? Guid.Empty)"
+                           ValueChanged="OnLogSelectionChanged"
+                           Label="実行履歴の選択">
+                    @foreach (var item in _logs)
+                    {
+                        <MudSelectItem Value="@item.Id">
+                            @FormatLogDropdownItem(item)
+                        </MudSelectItem>
+                    }
+                </AppSelect>
+
+                @if (_selectedLog is not null)
+                {
+                    @* 実行メタデータ表示エリア *@
+                    <AppPaper Class="p-2">
+                        <MudStack Spacing="1">
+
+                            <MudStack Row="true"
+                                      AlignItems="AlignItems.Center"
+                                      Spacing="1">
+                                @if (_selectedLog.ProviderType.HasValue)
+                                {
+                                    <AppChip Text="@(_selectedLog.IsSuccess ? "成功" : "失敗")"
+                                             Variant="Variant.Filled" />
+                                }
+
+                                @if (_selectedLog.AttemptNumber.HasValue && _selectedLog.MaxAttempts.HasValue)
+                                {
+                                    <AppChip Text="@($"第{_selectedLog.AttemptNumber}/{_selectedLog.MaxAttempts}試行")"
+                                             Variant="Variant.Outlined" />
+                                }
+
+                                <AppChip Text="@SupportedProviders.GetDisplayName(_selectedLog.ProviderType)"
+                                         Variant="Variant.Outlined" />
+
+                                @if (!string.IsNullOrEmpty(_selectedLog.ModelName))
+                                {
+                                    <AppChip Text="@DisplayModelHelper.GetCleanModelName(_selectedLog.ModelName)"
+                                             Variant="Variant.Outlined" />
+                                }
+                            </MudStack>
+
+                            @if (_selectedLog.ElapsedMilliseconds.HasValue)
+                            {
+                                <MudText Typo="Typo.caption">
+                                    所要時間: @FormatDuration(_selectedLog.ElapsedMilliseconds.Value)
+                                </MudText>
+                            }
+
+                            <MudText Typo="Typo.caption">
+                                実行日時: @_selectedLog.ExecutedAt.ToLogString()
+                            </MudText>
+                        </MudStack>
+                    </AppPaper>
+
+                    @* コンテンツ選択・表示エリア *@
+                    <SelectableTextDisplay TKey="LogContentType"
+                                           @bind-SelectedKey="_selectedContentType"
+                                           Options="@GetContentOptions()" />
+                }
+            }
+        </MudStack>
+    </ChildContent>
+
+    @* フッターのアクションエリア *@
+    <CustomActions>
+        <AppDialogButton Color="Color.Primary"
+                         Icon="@Icons.Material.Filled.IntegrationInstructions"
+                         Disabled="@(_generationState is null || _isLoading)"
+                         OnClick="GoToExternalAiPage" />
+
+        <AppDialogButton Color="Color.Primary"
+                         Icon="@Icons.Material.Filled.OpenInNew"
+                         Disabled="@(_generationState is null || _isLoading)"
+                         OnClick="GoToGenerationPage" />
+
+        <AppDialogButton OnClick="CopySelectedLogAsync"
+                         Icon="@Icons.Material.Filled.DataObject"
+                         Disabled="@(_selectedLog is null || _isLoading)" />
+    </CustomActions>
+
+</AppDialogBase>

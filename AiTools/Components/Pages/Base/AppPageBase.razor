@@ -1,0 +1,62 @@
+@inject SharedComponentLogic Logic
+@inject IFeatureService FeatureService
+
+<PageTitle>@Feature?.Title</PageTitle>
+
+<MudContainer MaxWidth="@MaxWidth" Gutters="false" Class="p-0 p-md-2">
+
+    <AppPaper Class="p-2 p-md-3">
+        @* ヘッダーエリア *@
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+            <PageHeader Feature="Feature" />
+
+            @if (HeaderActions is not null)
+            {
+                <MudStack Row="true" Spacing="2" Class="mr-2">
+                    @HeaderActions
+                </MudStack>
+            }
+        </MudStack>
+
+        <MudDivider Class="mb-2" />
+
+        @* メインコンテンツ *@
+        @ChildContent
+    </AppPaper>
+</MudContainer>
+
+<LoadingOverlay IsLoading="IsProcessing" />
+
+<div class="apb-fab-root"
+     style="--at-fab-bottom: calc(var(--at-player-height, 0px) + @(LayoutConstants.BottomSafeAreaHeight)px); --at-fab-zindex: @LayoutConstants.FloatingActionButtonZIndex;">
+
+    <MudStack Row="true"
+              Spacing="3"
+              Class="apb-fab-container"
+              Style="left: 20px;">
+        <AppFab Icon="@Icons.Material.Filled.ArrowBackIos"
+                OnClick="@Logic.GoBack" />
+
+        @if (OnRefresh.HasDelegate)
+        {
+            <AppFab Icon="@Icons.Material.Filled.Refresh"
+                    Disabled="@IsProcessing"
+                    OnClick="@(() => OnRefresh.InvokeAsync())" />
+        }
+    </MudStack>
+
+    @if (OnSave.HasDelegate)
+    {
+        <MudStack Row="true"
+                  Class="apb-fab-container"
+                  Style="left: 50%; transform: translateX(-50%);">
+            <AppFab Icon="@Icons.Material.Filled.Save"
+                    Disabled="@IsProcessing"
+                    Label="保存"
+                    Style="width: 150px;"
+                    OnClick="@(() => OnSave.InvokeAsync())" />
+        </MudStack>
+    }
+</div>
+
+<div style="height: @(FabSpacerHeight)px;" />

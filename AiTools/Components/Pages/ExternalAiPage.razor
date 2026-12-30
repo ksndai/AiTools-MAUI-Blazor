@@ -1,0 +1,174 @@
+@attribute [Route(AppRoutes.ExternalAiPage)]
+@implements IDisposable
+@inject SharedComponentLogic Logic
+@inject IWorkflowManagerService WorkflowManagerService
+@inject IClipboard Clipboard
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject IPromptBuilderService PromptBuilderService
+@inject IStartWorkflowService StartWorkflowService
+@inject IStateFactory StateFactory
+
+<AppPageBase Page="AppPage.ExternalAi" IsProcessing="_isLoading">
+    <ChildContent>
+        <MudStack Spacing="2">
+            @if (_state is not null)
+            {
+                @* 対象コンテンツ情報 *@
+                <AppPaper Class="p-2">
+                    <MudStack Row="true"
+                              AlignItems="AlignItems.Center"
+                              StretchItems="StretchItems.Start"
+                              Spacing="2">
+                        <AppTitleText Text="@(!string.IsNullOrWhiteSpace(_state.Title) ? _state.Title : HistoryConstants.UntitledHistory)" />
+
+                        <AppIconButton Icon="@Icons.Material.Filled.OpenInNew"
+                                       Size="Size.Small"
+                                       OnClick="() => Logic.OpenAsync(_state.Url)"
+                                       Disabled="@(string.IsNullOrWhiteSpace(_state.Url))" />
+                    </MudStack>
+                </AppPaper>
+            }
+
+            @* タスク別アクションカード *@
+            @foreach (var taskType in _availableTaskTypes)
+            {
+                var (displayName, icon) = TaskTypeDisplayHelper.GetDisplayInfo(taskType);
+                var hasContent = _state?.HasContent(taskType) ?? false;
+                var audioId = _state?.GetAudioId(taskType);
+                var ttsArgs = _state?.GetAudioArgs(taskType);
+
+                <AppPaper Class="p-2">
+                    <MudStack Spacing="2">
+                        <MudStack Row="true"
+                                  AlignItems="AlignItems.Center"
+                                  Justify="Justify.SpaceBetween"
+                                  Spacing="2">
+                            <MudStack Row="true"
+                                      AlignItems="AlignItems.Center"
+                                      Spacing="1">
+                                <MudIcon Icon="@icon" Color="Color.Warning" Size="Size.Small" />
+                                <MudText Typo="Typo.subtitle1" Class="fw-bold">
+                                    @displayName
+                                </MudText>
+                            </MudStack>
+
+                            @if (_state is not null)
+                            {
+                                <AppChip Text="@(hasContent ? "設定済み" : "未設定")"
+                                         Color="@(hasContent ? Color.Primary : Color.Inherit)" />
+                            }
+                        </MudStack>
+
+                        <MudStack Row="true"
+                                  AlignItems="AlignItems.Center"
+                                  Spacing="2"
+                                  Wrap="Wrap.Wrap">
+                            <AppButton Text="システム"
+                                       Icon="@Icons.Material.Filled.ContentCopy"
+                                       Size="Size.Small"
+                                       OnClick="() => CopyPromptsAsync(taskType, PromptTarget.System)" />
+
+                            <AppButton Text="ユーザー"
+                                       Icon="@Icons.Material.Filled.ContentCopy"
+                                       Size="Size.Small"
+                                       Disabled="@(_state is null || IsFetchingContent)"
+                                       OnClick="() => CopyPromptsAsync(taskType, PromptTarget.User)" />
+
+                            <AppButton Text="両方"
+                                       Icon="@Icons.Material.Filled.ContentCopy"
+                                       Size="Size.Small"
+                                       Disabled="@(_state is null || IsFetchingContent)"
+                                       OnClick="() => CopyPromptsAsync(taskType, PromptTarget.Both)" />
+
+                            @if (taskType == TaskType.Podcast)
+                            {
+                                <AppButton Text="スキーマ"
+                                           Icon="@Icons.Material.Filled.DataObject"
+                                           Size="Size.Small"
+                                           OnClick="CopyPodcastSchemaAsync" />
+
+                                <AppButton Text="JSON→テキスト"
+                                           Icon="@Icons.Material.Filled.Transform"
+                                           Size="Size.Small"
+                                           OnClick="ConvertPodcastJsonFromClipboardAsync" />
+                            }
+                        </MudStack>
+
+                        @if (_state is not null)
+                        {
+                            <MudStack Row="true"
+                                      AlignItems="AlignItems.Center"
+                                      Spacing="2"
+                                      Wrap="Wrap.Wrap">
+                                <AppButton Text="貼り付け"
+                                           Icon="@Icons.Material.Filled.ContentPaste"
+                                           Size="Size.Small"
+                                           Disabled="@(WorkflowManagerService.HasActiveWorkflow(_state.HistoryId) || !CanPaste)"
+                                           OnClick="() => PasteExternalTextAsync(taskType)" />
+
+                                @if (hasContent || audioId is not null)
+                                {
+                                    <AudioPlayOrTtsButton AudioId="@audioId"
+                                                          TtsArgs="@ttsArgs"
+                                                          Page="@_state.Page"
+                                                          Id="@_state.HistoryId"
+                                                          TaskType="@taskType"
+                                                          Style="height: 32px;" />
+                                }
+                            </MudStack>
+                        }
+                    </MudStack>
+                </AppPaper>
+            }
+            
+            @if (_state is not null)
+            {
+                <MudStack Row="true"
+                          AlignItems="AlignItems.Center"
+                          StretchItems="StretchItems.All"
+                          Spacing="2">
+                    <AppButton Text="生成画面を開く"
+                               Icon="@Icons.Material.Filled.OpenInNew"
+                               FullWidth="true"
+                               OnClick="GoToGenerationPage" />
+
+                    <AppButton Text="URLをコピー"
+                               Icon="@Icons.Material.Filled.ContentCopy"
+                               FullWidth="true"
+                               OnClick="() => Logic.CopyToClipboardAsync(_state.Url)" />
+                </MudStack>
+            }
+
+            <CollapsibleSection Title="プロンプト確認"
+                                Icon="@Icons.Material.Filled.Description">
+                <MudStack Spacing="1"
+                          Class="overflow-hidden"
+                          Style="height: 55vh; min-height: 300px;">
+                    <AppPaper Class="p-1">
+                        <AppChipSet T="TaskType"
+                                    SelectedValue="_selectedTaskType"
+                                    SelectedValueChanged="OnTaskTypeSelected">
+                            @foreach (var task in _availableTaskTypes)
+                            {
+                                var displayInfo = TaskTypeDisplayHelper.GetDisplayInfo(task);
+
+                                <MudChip Style="min-width: fit-content;"
+                                         T="TaskType"
+                                         Text="@displayInfo.DisplayName"
+                                         Icon="@displayInfo.Icon"
+                                         Value="@task"
+                                         Size="Size.Small" />
+                            }
+                        </AppChipSet>
+                    </AppPaper>
+
+                    <SelectableTextDisplay TKey="PromptTarget"
+                                           @bind-SelectedKey="_selectedPreviewTarget"
+                                           Options="@GetPromptOptions()"
+                                           DisplayOptions="_promptPreviewDisplayOptions" />
+                </MudStack>
+            </CollapsibleSection>
+        </MudStack>
+    </ChildContent>
+</AppPageBase>

@@ -1,0 +1,13 @@
+@implements IDisposable
+@inject SharedComponentLogic Logic
+@inject ILlmLogService LlmLogService
+
+@if (_hasLogs)
+{
+    <AppIconButton Icon="@Icons.Material.Filled.ReceiptLong"
+                   Color="@Color"
+                   Size="@Size"
+                   Style="@Style"
+                   Disabled="@Disabled"
+                   OnClick="OpenLogDialogAsync" />
+}

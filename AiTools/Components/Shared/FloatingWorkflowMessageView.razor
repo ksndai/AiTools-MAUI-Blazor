@@ -1,0 +1,53 @@
+@implements IDisposable
+@inject SharedComponentLogic Logic
+@inject IWorkflowNotifier WorkflowNotifier
+
+<div class="fwm-root"
+     style="--at-fwm-zindex: @ZIndex;">
+    @* ワークフロー実行状態に応じた表示の切り替え *@
+    @if (IsProcessing)
+    {
+        @if (!IsMinimized)
+        {
+            <div class="fwm-opened">
+                @* 詳細な進捗情報を表示するパネル *@
+                <MudPaper Outlined="true"
+                          Class="at-floating-shadow">
+                    <MudStack Spacing="2"
+                              Class="p-1">
+
+                        @foreach (var workflow in RunningWorkflows)
+                        {
+                            <AppPaper Class="p-1 w-100">
+                                <MudStack @key="workflow.Key"
+                                          Spacing="0"
+                                          AlignItems="AlignItems.Start"
+                                          Justify="Justify.Center"
+                                          @onclick="@(() => NavigateToPage(workflow.Key))"
+                                          Class="w-100 cursor-pointer">
+
+                                    @* 実行中タスク情報のレンダリング *@
+                                    <WavyLoading Spacing="0"
+                                                 LinearHeight="1"
+                                                 FontSize="1.05"
+                                                 AlignItems="AlignItems.Start"
+                                                 ProcessingMessage="@workflow.Value.Message"
+                                                 White="true"
+                                                 FullWidth="true" />
+                                </MudStack>
+                            </AppPaper>
+                        }
+                    </MudStack>
+                </MudPaper>
+            </div>
+        }
+        else
+        {
+            @* 最小化表示時のプログレスインジケーター *@
+            <div class="fwm-minimized">
+                <MudProgressLinear Indeterminate="true"
+                                   Style="height: 2px;" />
+            </div>
+        }
+    }
+</div>

@@ -1,0 +1,11 @@
+﻿@inject SharedComponentLogic Logic
+
+<div class="mr-root">
+    <div style="@Style" class="@(Class) at-line-clamp-none">
+        <MudMarkdown Value="@Content"
+                     MarkdownPipeline="MarkdownHelper.MarkdownPipeline"
+                     SourceType="MarkdownSourceType.RawValue"
+                     Styling="MarkdownStyling"
+                     Props="MarkdownProps" />
+    </div>
+</div>   

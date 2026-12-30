@@ -1,0 +1,36 @@
+@attribute [Route(AppRoutes.SettingsPage)]
+@inject SharedComponentLogic Logic
+@inject ISnackbar Snackbar
+@inject ISettingsService SettingsService
+
+<AppPageBase Page="AppPage.Settings"
+             IsProcessing="_isProcessing"
+             OnSave="SaveSettings">
+    <ChildContent>
+        @* 設定セクション群 *@
+        <div @key="_formKey">
+            <MudExpansionPanels MultiExpansion="false"
+                                Elevation="0"
+                                Gutters="false">
+
+                @* AI基本設定 *@
+                <AiSettingsSection Settings="settings" />
+
+                @* 生成パラメータ設定 *@
+                <GenerationSettingsSection Settings="settings" />
+
+                @* 外部連携設定 *@
+                <ExternalServicesSettingsSection Settings="settings" />
+
+                @* オーディオ再生設定 *@
+                <AudioPlaybackSettingsSection Settings="settings" />
+
+                @* システムメンテナンス設定 *@
+                <SystemMaintenanceSettingsSection Settings="settings"
+                                                  IsProcessingChanged="OnIsProcessingChanged"
+                                                  OnSettingsImported="HandleSettingsImported" />
+
+            </MudExpansionPanels>
+        </div>
+    </ChildContent>
+</AppPageBase>

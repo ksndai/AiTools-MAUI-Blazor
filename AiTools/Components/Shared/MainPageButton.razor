@@ -1,0 +1,8 @@
+﻿@inject SharedComponentLogic Logic
+
+<MudButton Variant="Variant.Text"
+           OnClick="@(() => OnClick(Page))"
+           FullWidth="true"
+           Class="@Class">
+    @ChildContent
+</MudButton>

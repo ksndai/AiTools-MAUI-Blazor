@@ -1,0 +1,8 @@
+@inject SharedComponentLogic Logic
+@inject IFeatureService FeatureService
+
+<AppIconButton Icon="@GetFeatureInfo()?.Icon"
+               Color="@EffectiveColor"
+               Size="@Size"
+               Style="@Style"
+               OnClick="NavigateToExternalAiPage" />

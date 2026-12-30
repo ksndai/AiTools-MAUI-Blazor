@@ -1,0 +1,5 @@
+@inject ITtsEngineFactory TtsEngineFactory
+
+<MudText Typo="Typo.body2" Class="at-line-clamp-none fw-bold" Color="Color.Inherit">
+    @($"現在の設定: {TtsEngineFactory.GetProviderDisplaySummary()}")
+</MudText>

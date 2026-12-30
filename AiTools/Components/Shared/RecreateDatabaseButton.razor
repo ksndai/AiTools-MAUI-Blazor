@@ -1,0 +1,16 @@
+@implements IDisposable
+@inject SharedComponentLogic Logic
+@inject IWorkflowManagerService WorkflowManagerService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject IAppInitializationService AppInitializationService
+@inject IAudioPlaybackService AudioPlaybackService
+
+<AppButton Text="データベースの再作成"
+           OnClick="RecreateDatabase"
+           FullWidth="@FullWidth"
+           Color="Color.Error"
+           Disabled="@(_isProcessing || WorkflowManagerService.HasAnyActiveWorkflows())"
+           Icon="@Icons.Material.Filled.DeleteForever" />
+
+<LoadingOverlay IsLoading="_isProcessing" />

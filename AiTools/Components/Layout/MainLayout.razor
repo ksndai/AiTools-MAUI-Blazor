@@ -1,0 +1,132 @@
+@inherits LayoutComponentBase
+@inject SharedComponentLogic Logic
+@inject IAppInitializationService AppInitializationService
+@inject IUiStateService UiStateService
+@inject IFeatureService FeatureService
+@inject IDeepLinkHandler DeepLinkHandler
+@inject IAppNavigationService AppNavigationService
+@inject ISettingsService SettingsService
+
+<div class="ml-root">
+    <MudThemeProvider Theme="_currentTheme"
+                      IsDarkMode="true" />
+
+    @* 基盤となるプロバイダー設定 *@
+    <MudDialogProvider />
+    <MudSnackbarProvider />
+    <MudPopoverProvider />
+
+    @* メインレイアウト構造 *@
+    <MudLayout>
+        @* アプリケーションバー（ヘッダー） *@
+        <MudAppBar Elevation="4"
+                   Dense="true"
+                   Color="Color.Dark"
+                   ToolBarClass="p-0"
+                   Class="at-floating-shadow"
+                   Style="@($"height: var(--at-appbar-height);")">
+            <MudStack Row="true"
+                      Justify="Justify.SpaceBetween"
+                      AlignItems="AlignItems.Center"
+                      Class="w-100 px-2"
+                      Wrap="Wrap.NoWrap"
+                      Spacing="0">
+                <AppNavBarButton Icon="@Icons.Material.Filled.ViewList"
+                                 OnClick="OpenLogDialogAsync" />
+
+                <AppNavBarButton Icon="@Icons.Material.Filled.MusicNote"
+                                 OnClick="TogglePlayerVisible" />
+
+                <AppNavBarButton Icon="@Icons.Material.Filled.Home"
+                                 OnClick="GoBackToHome" />
+
+                <AppNavBarButton Icon="@(IsWorkflowMessageMinimized ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
+                                 OnClick="ToggleWorkflowMessageMinimized" />
+
+                <AppNavBarButton Icon="@_settingInfo!.Icon"
+                                 OnClick="GoBackToSettings" />
+            </MudStack>
+        </MudAppBar>
+
+        @* メインコンテンツ表示エリア *@
+        <MudMainContent>
+            <MudContainer MaxWidth="MaxWidth.False"
+                          Class="p-1 p-md-3"
+                          Gutters="false">
+                <ErrorBoundary @ref="_errorBoundary">
+                    <ChildContent>
+                        @if (AppInitializationService.IsInitializing)
+                        {
+                            @* 初期化中のローディング表示 *@
+                            <MudStack AlignItems="AlignItems.Center"
+                                      Justify="Justify.Center"
+                                      Class="ml-loading-container">
+                                <WavyLoading ProcessingMessage="起動中..."
+                                             White="true" />
+                            </MudStack>
+                        }
+                        else if (AppInitializationService.InitializationException is not null && !IsOnSettingsPage())
+                        {
+                            @* 起動障害時のエラー表示 *@
+                            <ErrorSection Title="アプリケーション起動時に問題が発生しました。"
+                                          Exception="AppInitializationService.InitializationException" />
+                        }
+                        else if (SettingsService.ValidationError is { } validationError && !IsOnSettingsPage())
+                        {
+                            @* 設定未完了時の案内表示 *@
+                            <AppPaper Class="p-3 m-2">
+                                <MudStack Spacing="2">
+                                    <MudStack Row="true"
+                                              AlignItems="AlignItems.Center"
+                                              Spacing="1">
+                                        <MudIcon Icon="@Icons.Material.Filled.Settings"
+                                                 Color="Color.Warning" />
+                                        <MudText Typo="Typo.h6">
+                                            初期設定が必要です
+                                        </MudText>
+                                    </MudStack>
+                                    <AppAlert Severity="Severity.Warning"
+                                              Text="@validationError" />
+                                    <MudStack Row="true">
+                                        <AppButton Text="@($"{_settingInfo!.Title}へ")"
+                                                   Icon="@_settingInfo!.Icon"
+                                                   OnClick="GoBackToSettings" />
+                                    </MudStack>
+                                </MudStack>
+                            </AppPaper>
+                        }
+                        else
+                        {
+                            @* 本コンテンツのレンダリング *@
+                            @Body
+                        }
+                    </ChildContent>
+                    <ErrorContent Context="ex">
+                        @* 例外発生時のフォールバックコンテンツ *@
+                        <ErrorSection Exception="ex"
+                                      ErrorBoundary="_errorBoundary" />
+                    </ErrorContent>
+                </ErrorBoundary>
+
+                @* フッター用スペーサー *@
+                <div style="height: var(--at-player-height);" />
+            </MudContainer>
+        </MudMainContent>
+    </MudLayout>
+
+    @* フローティングUIコンポーネント群 *@
+    <FloatingAudioPlayer @bind-IsVisible="_isPlayerVisible" />
+    <FloatingWorkflowMessageView IsMinimized="IsWorkflowMessageMinimized" />
+    <WorkflowResultSnackbarManager />
+
+    @* グローバル設定 *@
+    <style>
+            :root {
+                scroll-behavior: auto !important;
+                --at-appbar-height: @($"{LayoutConstants.AppBarHeight}px");
+                --at-sticky-header-zindex: @($"{LayoutConstants.StickyHeaderZIndex}");
+                --at-player-height: @($"{PlayerHeight}px");
+            }
+    </style>
+
+</div>

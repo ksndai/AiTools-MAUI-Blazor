@@ -1,0 +1,89 @@
+﻿/* ----------------------------------------
+   AiTools 共通スタイルシート
+   ---------------------------------------- */
+
+.at-hover-card {
+    box-shadow: 0 0 4px 2px rgba(0, 0, 0, 0.2), 0 0 2px 1px rgba(0, 0, 0, 0.1) !important;
+}
+
+.at-line-clamp-1 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    -webkit-line-clamp: 1;
+    white-space: normal;
+    word-break: break-word;
+}
+
+.at-line-clamp-2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.at-line-clamp-3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.at-line-clamp-none {
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.at-title-line2-body1 {
+    height: 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.at-floating-shadow-low {
+    box-shadow: 0 0 2px 2px rgba(0, 0, 0, 0.1), 0 0 1px 1px rgba(0, 0, 0, 0.1) !important;
+}
+
+.at-floating-shadow {
+    box-shadow: 0 0 10px 2px rgba(0, 0, 0, 0.4), 0 0 5px 1px rgba(0, 0, 0, 0.2) !important;
+}
+
+.at-sticky-header {
+    position: sticky !important;
+    top: var(--at-appbar-height);
+    z-index: var(--at-sticky-header-zindex);
+    background-color: var(--mud-palette-surface);
+}
+
+/* Snackbar余白 */
+.mud-snackbar {
+    padding: 1px 15px 1px 10px !important;
+    margin-top: 10px !important;
+    min-width: 0px !important;
+    width: fit-content !important;
+    max-width: calc(100vw - 30px) !important;
+}
+
+/* Snackbar位置 */
+.mud-snackbar-location-top-left {
+    top: var(--at-appbar-height) !important;
+    left: 10px !important;
+}
+
+/* Snackbar内で改行コード(\n)を有効にする */
+.mud-snackbar-content-message {
+    white-space: pre-wrap;
+}
+
+/* Snackbar余白 */
+.mud-snackbar-content-action {
+    padding-left: 0px !important;
+    margin-right: 0px !important;
+}
+

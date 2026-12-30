@@ -1,0 +1,7 @@
+.ml-root ::deep .ml-loading-container {
+    position: fixed;
+    width: 100vw;
+    height: calc(100vh - var(--at-appbar-height));
+    top: var(--at-appbar-height);
+    left: 0;
+}

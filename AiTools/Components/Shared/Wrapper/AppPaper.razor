@@ -1,0 +1,6 @@
+<MudPaper Outlined="true"
+          Class="@($"{(Hover ? "at-hover-card" : "at-floating-shadow-low")} {Class}")"
+          Style="@($"{(Hover ? "cursor: pointer;" : "")} {Style}")"
+          @onclick="@OnClick">
+    @ChildContent
+</MudPaper>

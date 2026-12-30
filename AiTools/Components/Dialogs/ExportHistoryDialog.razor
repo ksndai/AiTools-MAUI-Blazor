@@ -1,0 +1,22 @@
+@* エクスポート設定ダイアログ *@
+<AppDialogBase @ref="_base"
+               Width="400px"
+               SubmitText="実行"
+               OnSubmit="@Submit">
+
+    <ChildContent>
+        <MudStack Spacing="3">
+
+            @* 説明テキスト *@
+            <MudText Typo="Typo.body1">
+                すべての履歴データベースをZIPファイルとしてバックアップします。
+            </MudText>
+
+            @* 音声ファイル同梱オプション *@
+            <AppSwitch @bind-Value="_includeAudio"
+                       Label="音声ファイルも含める" />
+
+        </MudStack>
+    </ChildContent>
+
+</AppDialogBase>

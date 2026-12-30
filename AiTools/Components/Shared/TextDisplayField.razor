@@ -1,0 +1,14 @@
+@inject IJSRuntime JSRuntime
+
+<div style="position: relative;" class="overflow-hidden h-100">
+    @if (DisplayOptions.ShowCopyButton)
+    {
+        <CopyIconButton Text="@Value"
+                        Style="position: absolute; top: 20px; right: 20px; opacity: 0.6; z-index: 1;"
+                        Size="Size.Small" />
+    }
+
+    <AppPaper Class="p-1 overflow-hidden h-100">
+        <pre @ref="_preElement" class="@PreClasses">@Value</pre>
+    </AppPaper>
+</div>

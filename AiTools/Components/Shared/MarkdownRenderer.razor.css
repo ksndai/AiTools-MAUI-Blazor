@@ -1,0 +1,9 @@
+.mr-root ::deep p:last-child,
+.mr-root ::deep ul:last-child,
+.mr-root ::deep ol:last-child {
+    margin-bottom: 0 !important;
+}
+
+.mr-root ::deep .mud-link {
+    color: var(--mud-palette-primary) !important;
+}

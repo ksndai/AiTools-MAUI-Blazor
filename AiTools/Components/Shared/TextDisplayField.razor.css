@@ -1,0 +1,21 @@
+.tdf-pre {
+    margin: 0;
+    padding: 8px;
+    height: 100%;
+    width: 100%;
+    overflow: auto;
+    font-size: 12px;
+    line-height: 1.4;
+    font-family: monospace;
+    background-color: #272727;
+    color: #bbbbbb;
+}
+
+.tdf-wrap {
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.tdf-nowrap {
+    white-space: pre;
+}

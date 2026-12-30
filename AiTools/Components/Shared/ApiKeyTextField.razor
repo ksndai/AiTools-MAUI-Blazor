@@ -1,0 +1,56 @@
+@inject SharedComponentLogic Logic
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<MudStack Row="true" AlignItems="AlignItems.Start" Spacing="2" Class="w-100">
+    <AppTextField Value="@Value"
+                  ValueChanged="OnValueChanged"
+                  For="@For"
+                  Label="@EffectiveLabel"
+                  HelperText="@HelperText"
+                  InputType="@(_isShow ? InputType.Text : InputType.Password)"
+                  AdornmentIcon="@(_isShow ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
+                  OnAdornmentClick="@(() => _isShow = !_isShow)"
+                  ErrorText="@ErrorText" />
+
+    <MudStack Row="true" AlignItems="AlignItems.Start" Spacing="2" Style="margin-top: 10px;">
+        @if (History is not null)
+        {
+            @* --- 履歴に追加ボタン --- *@
+            <AppIconButton Icon="@Icons.Material.Filled.AddCircle"
+                           OnClick="HandleSave"
+                           Disabled="@(string.IsNullOrWhiteSpace(Value) || Value.Length < MinKeyLength || History.Contains(Value.Trim()))" />
+        }
+
+        <AppIconButton Icon="@Icons.Material.Filled.ContentPaste"
+                       OnClick="PasteFromClipboard" />
+
+        @* --- 履歴選択メニュー --- *@
+        <AppMenu Disabled="@(History is not { Count: > 0 })">
+            @if (History is not null)
+            {
+                @foreach (var key in History)
+                {
+                    <MudStack Row="true" Spacing="1">
+                        <AppMenuItem OnClick="@(() => SelectFromHistory(key))"
+                                     Label="@MaskKey(key)"
+                                     Icon="@Icons.Material.Filled.Key"
+                                     IconColor="@(key == Value ? Color.Warning : Color.Inherit)" />
+
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                       Size="Size.Small"
+                                       Color="Color.Error"
+                                       Class="mr-1"
+                                       OnClick="@(() => ConfirmAndDeleteSingleHistory(key))" />
+                    </MudStack>
+                }
+            }
+            <MudDivider />
+            <AppMenuItem OnClick="ConfirmAndClearHistory"
+                         Icon="@Icons.Material.Filled.DeleteSweep"
+                         IconColor="Color.Error"
+                         Label="履歴を削除" />
+        </AppMenu>
+
+    </MudStack>
+</MudStack>
